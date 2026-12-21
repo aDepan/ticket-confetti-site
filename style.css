@@ -142,7 +142,5 @@ body:has(#options[open]){overflow:hidden}
 #kinds [aria-pressed=true]{background:#252622;color:white;outline:none}
 #kinds button:focus-visible{outline:2px solid #ac4425}
 .inviting :is(.upload,#ticketOnly,#printPreview,#next,.seatOption,#seatHelp,#save,center){display:none}
-#invitePreview{border-radius:18px;text-align:center;padding:24px;margin-bottom:22px;overflow-wrap:anywhere}
-#invitePreview svg{width:min(52%,200px);display:block;margin:auto}
-#invitePreview strong{display:block;font:italic bold clamp(28px,4vw,48px)/1.1 Georgia;margin:12px auto}
-#invitePreview span{display:block;margin-top:12px;line-height:1.55}
+#invitePreview{margin-bottom:22px}
+#inviteMessage{display:block;width:100%;margin-top:6px;border:1px solid #d6d5cf;border-radius:10px;padding:12px;font:16px/1.45 Arial;resize:vertical;color:inherit}

@@ -1,4 +1,35 @@
 const occasions={Fika:'Fika together',Semla:'Semmeldagen',Dinner:'Dinner together','Valentine dinner':'Valentine’s dinner'}
+const invitationMessages={
+ Fika:'Join us for coffee, something sweet and a good catch-up.',
+ Semla:'Come celebrate Semmeldagen with coffee and plenty of whipped cream!',
+ Dinner:'Join us for dinner and good conversation. We’d love to see you.',
+ 'Valentine dinner':'Join us for a candlelit dinner to celebrate Valentine’s Day.'
+}
+const invitationMessageLimit=160
+
+function invitationCard(design,title,venue,date,time,message,heading='h1'){
+ const escapeText=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+ const [paper,ink,,,accent]=themes[design]
+ return `<div class="invitationCard" style="--card-paper:${paper};--card-ink:${ink};--card-accent:${accent}">
+ ${occasionArt(design)}
+ <small class="cardKicker">You’re invited</small>
+ <${heading} class="cardTitle" tabindex="-1">${escapeText(title||occasions[design])}</${heading}>
+ <p class="cardMessage">${escapeText(message||invitationMessages[design])}</p>
+ ${date||time||venue?`<div class="cardDetails">${date||time?`<strong>${escapeText([date,time].filter(Boolean).join(' · '))}</strong>`:''}${venue?`<span>${escapeText(venue)}</span>`:''}</div>`:''}
+ </div>`
+}
+const invitationCardStyles=`
+.invitationCard{background:var(--card-paper);color:var(--card-ink);padding:clamp(24px,6%,48px);border:1px solid var(--card-accent);border-radius:8px;outline:1px solid var(--card-accent);outline-offset:-9px;box-shadow:0 12px 30px #0003;text-align:center;overflow-wrap:anywhere}
+.invitationCard .occasionArt{display:block;width:min(56%,200px);margin:0 auto 16px;overflow:visible}
+.invitationCard .cardKicker{color:inherit;text-transform:uppercase;letter-spacing:.18em;font:700 11px/1.3 system-ui;letter-spacing:.18em}
+.invitationCard .cardTitle{color:inherit;font:italic 600 clamp(29px,6vw,57px)/1.07 Georgia;letter-spacing:-.03em;margin:12px auto;outline:none}
+.invitationCard .cardMessage,#result .cardMessage{color:inherit;font:16px/1.5 system-ui;white-space:pre-wrap;margin:12px auto 0;max-width:34ch}
+.invitationCard .cardDetails{border-top:1px solid var(--card-accent);margin-top:22px;padding-top:16px;font:15px/1.45 system-ui}
+.invitationCard .cardDetails>*{display:block}
+.invitationCard .cardDetails span+span,.invitationCard .cardDetails strong+span{margin-top:4px}
+@media print{.invitationCard{box-shadow:none;break-inside:avoid;max-width:150mm;margin-inline:auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+`
+
 function occasionArt(name){
  const cup=`<g stroke="#ffe7bc" fill="none" stroke-width="4" stroke-linecap="round">
  <path class="steam" d="M96 60Q78 48 94 35T93 10M127 56Q110 41 125 29T126 5M155 60Q138 48 154 35T154 16"/>
@@ -192,7 +223,7 @@ function suggestedGreeting(design){
 }
 
 // The exported card is self-contained. Only explicitly selected fields cross this boundary.
-function surprisePage([design,count,title,venue,date,time,greeting="",seating],swedish=false){
+function surprisePage([design,count,title,venue,date,time,greeting="",extra],swedish=false){
  const invite=Object.hasOwn(occasions,design)
  const theatre=design==='Theatre'
  const motif=design==='Valentine dinner'?'Valentine':['Theatre','Mello','Valentine','Dune','Avengers'].includes(design)?design:'classic'
@@ -217,7 +248,7 @@ function surprisePage([design,count,title,venue,date,time,greeting="",seating],s
  const text=t('En överraskning','A surprise')
  const love=motif==='Valentine'
  // Only public fields enter the card. Preserve readable text for small screens and screen readers.
- const details=escape(JSON.stringify({title,venue,date,time,seating}))
+ const details=escape(JSON.stringify({title,venue,date,time,seating:invite?undefined:extra}))
  const whenWhere=escape([date,time,venue].filter(Boolean).join(' • '))
  const width=count>4?1350:2250
  const tickets=invite?'':Array.from({length:count},(_,i)=>`<article><canvas width="${width}" height="${width*384/900}" role="img" aria-label="${t('Gäst','Guest')} ${i+1} · ${t('Ej giltig för entré','Not valid for entry')}"></canvas></article>`).join('')
@@ -366,6 +397,7 @@ body.Valentine:before{background:radial-gradient(ellipse at 50% 40%,#ae3155,tran
 .Theatre #cover small{letter-spacing:.35em}
 .Theatre .mail{display:none}
 @media(prefers-reduced-motion:reduce){.Theatre #cover:before,.Theatre #cover:after{transition:none}}
+${invite?invitationCardStyles:''}
 </style><body data-theme="${design}" class="${motif}${delivery?' special':''}"><div id="sky" aria-hidden="true"></div>
 <button id="sound" aria-pressed="true">♫ ${t('Ljud','Sound')} <span>●</span></button>
 <main><div id="cover">${delivery?'<div id="breach" hidden aria-hidden="true"></div>':`<small>✦ &nbsp; ${theatre?'THEATRE & BALLET':invite?'YOU’RE INVITED':t('HEMLIG POST','SPECIAL DELIVERY')} &nbsp; ✦</small>
@@ -373,10 +405,10 @@ body.Valentine:before{background:radial-gradient(ellipse at 50% 40%,#ae3155,tran
 `}
 <button id="open">${delivery?`<span id="summon"><span class="beacon" aria-hidden="true">${intro[0]}</span><small>${intro[1]}</small><strong>${heading}</strong><span class="hint">${intro[2]}</span></span>`:''}<span class="mail" aria-hidden="true"><span class="paper">✦</span><span class="front"></span><span class="lid"></span><span class="seal">${({Mello:"♫",Dune:"☀",Avengers:"ϟ"})[motif]||"♥"}</span></span>${delivery?'':`<span class="hint">${theatre?'Raise the curtain':t('Öppna kuvertet','Open the envelope')}</span>`}</button></div>
 <div id="number" hidden></div>
-<div id="result" hidden>${invite?occasionArt(design):''}<small>✦ &nbsp; ${invite?'YOU’RE INVITED':love?t('GLAD ALLA HJÄRTANS DAG','HAPPY VALENTINE’S DAY'):t('ÖVERRASKNING!','SURPRISE!')} &nbsp; ✦</small>
-<h1 tabindex="-1">${invite||love?escape(title):t('Vi ska på Mello!','You’re going to '+escape(title)+'!')}</h1>
-<p>${invite?({Fika:'Let’s slow down over coffee and something sweet.',Semla:'You, me and a little too much whipped cream.',Dinner:'Let’s share a meal and a long conversation.','Valentine dinner':'My favourite place is across the table from you.'})[design]:love?t('Min favoritplats är bredvid dig.','My favourite seat is next to you.'):t('Du och jag, mamma och dotter. Vi sjunger med så högt vi kan!','Your gift tickets are here.')}</p>
-${whenWhere?`<p class="details">${whenWhere}</p>`:''}<div hidden id="eventData">${details}</div>
+<div id="result" hidden>${invite?invitationCard(design,title,venue,date,time,extra):`<small>✦ &nbsp; ${love?t('GLAD ALLA HJÄRTANS DAG','HAPPY VALENTINE’S DAY'):t('ÖVERRASKNING!','SURPRISE!')} &nbsp; ✦</small>
+<h1 tabindex="-1">${love?escape(title):t('Vi ska på Mello!','You’re going to '+escape(title)+'!')}</h1>
+<p>${love?t('Min favoritplats är bredvid dig.','My favourite seat is next to you.'):t('Du och jag, mamma och dotter. Vi sjunger med så högt vi kan!','Your gift tickets are here.')}</p>
+${whenWhere?`<p class="details">${whenWhere}</p>`:''}`}<div hidden id="eventData">${details}</div>
 ${tickets}<button id="print">${t('Skriv ut eller spara som PDF','Print or save as PDF')}</button><button id="again">↻ &nbsp; ${t('Öppna igen','Open again')}</button></div></main>
 ${typeof cardMusic!=='undefined'&&cardMusic[design]?'<div id="piano" hidden>'+cardMusic[design]+'</div>':''}
 <canvas id="confetti" aria-hidden="true"></canvas><script>(${animateSurprise.toString()})(${JSON.stringify(palette)},${delivery?delivery.toString():'null'},${paintTicket.toString()},${JSON.stringify(design)},${JSON.stringify(themes[design])})<\/script></body></html>`

@@ -33,6 +33,7 @@ window.addEventListener('hashchange',redirectInvitation)
 <label><span id="eventLabel">Event</span><input id="title" maxlength="55" required value="Midnight Disco"></label>
 <label>Venue<input id="venue" maxlength="58" value="Luna Hall, Stockholm"></label>
 <div class="row"><label>Date<input id="date" maxlength="28" value="14 August 2027"></label><label>Time<input id="time" maxlength="12" value="20:00"></label></div>
+<label id="inviteMessageField" hidden>Invitation message<textarea id="inviteMessage" maxlength="160" rows="3" aria-describedby="inviteMessageHelp"></textarea><small id="inviteMessageHelp">Everyone who opens this invitation will see this message.</small></label>
 <div id="ticketOnly"><div class="bar ticketBar"><b>Tickets</b><small id="ticketCount"></small></div>
 <div class="ticketHead" aria-hidden="true"><span>#</span><span>Section</span><span>Row</span><span>Seat</span></div>
 <div id="tickets"></div>

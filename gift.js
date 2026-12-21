@@ -2,7 +2,9 @@ let gift
 function openOptions(data){
  gift=data
  $('markStatus').textContent=''
- const [design,count,title,venue,date,time,greeting,seats]=data
+ const [design,count,title,venue,date,time,greeting,extra]=data
+ const invitation=Object.hasOwn(occasions,design)
+ const seats=invitation?[]:extra
  const groups=[]
  for(const [section,row,seat] of seats||[]){
   const last=groups.at(-1)
@@ -23,7 +25,7 @@ function openOptions(data){
   seats[0]&&(seats.length>1?'Seats ':'Seat ')+seats.join(', ')
  ].filter(Boolean).join(' · ')||'Unassigned').join('\n')||'Seating not included.'
  summary.replaceChildren(heading,[venue,date,time,design===title?'':design].filter(Boolean).join(' · '),
-  greeting?'\n“'+greeting+'”':'',seating)
+  greeting?'\n“'+greeting+'”':'',invitation?'\n'+(extra||invitationMessages[design]):'',seating)
  prepareShare()
  $('options').showModal()
  $('shareBody').scrollTop=0

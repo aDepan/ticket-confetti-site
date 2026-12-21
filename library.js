@@ -3,7 +3,7 @@ const activities=['Draft','Link copied','QR exported','HTML exported','Sent']
 function validateRecord(row){
  const {id,data,log}=row
  if(typeof id!=='string'||!/^[-a-f0-9]{36}$/.test(id)||!Array.isArray(log)||!log.length)throw Error()
- if(!Array.isArray(data)||![6,7].includes(data.length)||JSON.stringify(data).length>1536||log.length>10000)throw Error()
+ if(!Array.isArray(data)||(![6,7].includes(data.length)&&!(data.length===8&&Object.hasOwn(occasions,data[0])))||JSON.stringify(data).length>1536||log.length>10000)throw Error()
  const checked=decodeGift(encodeGift(data))
  return {id,data:checked,log:log.map(({action,at})=>{
   if(!activities.includes(action)||!Number.isSafeInteger(at)||at<0||at>8640000000000000)throw Error()
@@ -40,6 +40,10 @@ function snapshot(forRecipient=false){
  if(!value('title')){$('title').focus();return}
  if(tickets().length>12){alert('Use up to 12 tickets.');return}
  const data=[theme,isInvite()?1:tickets().length,...publicFields.map(value)]
+ if(isInvite()){
+  const message=value('inviteMessage').replaceAll('\r\n','\n')
+  if(message)data.push(message)
+ }
  if(forRecipient&&!isInvite()&&$('includeSeats').checked){
   const seating=tickets().map(({section,row,seat})=>[section,row,seat])
   if(seating.some(entry=>entry.some(Boolean)))data.push(seating)
@@ -63,7 +67,7 @@ async function storeEvent(id,data,action){
 }
 async function recordAction(action,active=sharing,data=gift){
  try{
-  await storeEvent(active,data.slice(0,7),action)
+  await storeEvent(active,Object.hasOwn(occasions,data[0])?data:data.slice(0,7),action)
   if(active===sharing)$('markStatus').textContent=action==='Sent'?'Marked as sent.':'Saved to My surprises.'
  }catch{$('markStatus').textContent='History unavailable. Please keep a separate copy.'}
 }
@@ -86,6 +90,7 @@ function start(data){
   const [design,n,...details]=data
   publicFields.forEach((key,i)=>$(key).value=details[i]??'')
   replaceRows(Array.from({length:n},()=>({})))
+  $('inviteMessage').value=Object.hasOwn(occasions,design)?data[7]??invitationMessages[design]:''
   chooseTheme(design,true)
  }
  $('clear').textContent='Clear all'

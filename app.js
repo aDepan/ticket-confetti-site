@@ -67,7 +67,11 @@ function draw(ticket,guest=1,design=theme){
 }
 const isInvite=()=>Object.hasOwn(occasions,theme)
 const modes=[{theme:'Mello'},{theme:'Fika',title:occasions.Fika}]
-const modeFields=['title','venue','date','time','greeting']
+const modeFields=['title','venue','date','time','greeting','inviteMessage']
+const cardStyle=document.createElement('style')
+cardStyle.textContent=invitationCardStyles
+document.head.append(cardStyle)
+$('inviteMessage').addEventListener('input',render)
 function chooseTheme(name,restore=false){
  const from=Number(isInvite()),to=Number(Object.hasOwn(occasions,name))
  if(!restore&&from!==to){
@@ -77,6 +81,11 @@ function chooseTheme(name,restore=false){
   }
  }
  if(!restore&&to&&(!value('title')||Object.values(occasions).includes(value('title'))))$('title').value=occasions[name]
+ if(to){
+  const message=$('inviteMessage')
+  message.placeholder=invitationMessages[name]
+  if(!restore&&(!message.value.trim()||Object.values(invitationMessages).includes(message.value)))message.value=message.placeholder
+ }
  theme=name
  modes[to].theme=name
  $('builder').classList.toggle('inviting',!!to)
@@ -84,6 +93,7 @@ function chooseTheme(name,restore=false){
  $('inviteMode').setAttribute('aria-pressed',!!to)
  $('eventLabel').textContent=to?'Invitation title':'Event'
  $('invitePreview').hidden=!to
+ $('inviteMessageField').hidden=!to
  $('status').textContent=to?'Add a meeting place and time. No tickets or seats are shared.':'Check your event details before sharing.'
  $('tryGift').textContent=name==='Theatre'?'▷ Preview curtains':to?'▷ Preview invitation':'▷ Preview envelope'
  $('saved').textContent=to?'Invitations are saved on this browser.':'Seats, print notes and files stay out of history.'
@@ -98,15 +108,7 @@ $('ticketMode').onclick=()=>chooseTheme(modes[0].theme)
 $('inviteMode').onclick=()=>chooseTheme(modes[1].theme)
 function render(){
  if(isInvite()){
-  const preview=$('invitePreview')
-  preview.style.background=themes[theme][0]
-  preview.style.color=themes[theme][1]
-  preview.innerHTML=occasionArt(theme)
-  for(const [tag,text] of [['strong',value('title')||occasions[theme]],['span',[value('date'),value('time'),value('venue')].filter(Boolean).join(' · ')]]){
-   const line=document.createElement(tag)
-   line.textContent=text
-   preview.append(line)
-  }
+  $('invitePreview').innerHTML=invitationCard(theme,value('title'),value('venue'),value('date'),value('time'),value('inviteMessage'),'h2')
   return
  }
  const list=tickets()

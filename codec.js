@@ -10,6 +10,7 @@ function decodeGift(token){
  const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))
  if(!Array.isArray(data)||![6,7,8].includes(data.length))throw Error()
  const [design,n,...values]=data.slice(0,7)
+ if(Object.hasOwn(occasions,design)&&(n!==1||data.length===8))throw Error()
  if(data.length===8){
   const seating=data[7]
   if(!Array.isArray(seating)||seating.length!==n||seating.some(entry=>

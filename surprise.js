@@ -1,4 +1,40 @@
+const occasions={Fika:'Fika together',Semla:'Semmeldagen',Dinner:'Dinner together','Valentine dinner':'Valentine’s dinner'}
+function occasionArt(name){
+ const cup=`<g stroke="#ffe7bc" fill="none" stroke-width="4" stroke-linecap="round">
+ <path class="steam" d="M96 60Q78 48 94 35T93 10M127 56Q110 41 125 29T126 5M155 60Q138 48 154 35T154 16"/>
+ </g><ellipse cx="131" cy="147" rx="100" ry="15" fill="#edb274"/>
+ <path d="M174 87Q226 69 214 101Q210 118 174 119" stroke="#fff4df" stroke-width="11" fill="none"/>
+ <path d="M58 78H190Q189 151 124 146Q60 149 58 78" fill="#fff4df"/>
+ <ellipse cx="124" cy="78" rx="66" ry="15" fill="#fbe1b9"/>
+ <ellipse cx="124" cy="79" rx="57" ry="10" fill="#633521"/>
+ <path d="M124 84Q91 75 110 75Q118 74 124 78Q130 74 138 75Q156 76 124 84" fill="#f7cf91"/>
+ <path d="M83 106Q124 120 166 106" stroke="#c96045" stroke-width="5" fill="none"/>`
+ const bun=`<ellipse cx="130" cy="150" rx="99" ry="13" fill="#a9c5e1"/>
+ <path d="M48 98H212Q210 150 130 147Q54 148 48 98" fill="#d88538"/>
+ <ellipse cx="130" cy="99" rx="82" ry="16" fill="#f7bc68"/>
+ <ellipse cx="130" cy="99" rx="50" ry="10" fill="#af6028"/>
+ <g fill="#fff8e4" stroke="#f1d5ac" stroke-width="2">
+ <path d="M49 103Q36 84 67 77Q97 73 122 58Q148 74 192 76Q222 79 210 102Q197 119 173 103Q150 118 130 103Q107 120 85 103Q63 115 49 103Z"/>
+ <path d="M60 83Q46 64 77 57L137 35L193 60Q213 75 193 84Q176 93 161 83Q138 97 120 83Q95 98 82 84Q69 89 60 83Z"/></g>
+ <path d="M63 53Q124 -23 197 53Q182 61 130 68Z" fill="#e69a45"/>
+ <path d="M76 45Q126 -9 184 45Q142 37 129 54Q103 39 76 45" fill="#fff6e3"/>
+ ${Array.from({length:29},(_,i)=>`<circle class="sugar" cx="${45+i*29%173}" cy="${5+i*13%52}" r="${1+i%3}" fill="white" style="animation-delay:-${i*.19}s"/>`).join('')}`
+ const dinner=`<ellipse cx="130" cy="147" rx="112" ry="13" fill="#e6ac7866"/>
+ <path d="M122 143V77H138V143M110 143H150" stroke="#fada98" stroke-width="5" fill="#ffe1ad"/>
+ <path class="flame" fill="#ffbf55" d="M130 72Q109 64 131 35Q152 62 130 72Z"/>
+ ${[0,1].map(i=>`<g transform="translate(${i?199:61} 87) rotate(${i?-13:13})">
+ <path d="M-25 -44H25Q36 7 0 7Q-36 7 -25 -44M0 7V53M-19 53H19" stroke="#ffe7b5" stroke-width="4" fill="none"/>
+ <path d="M-22 -20H22Q20 3 0 3Q-20 3 -22 -20" fill="#f26978"/>
+ </g>`).join('')}
+ <path fill="#ff8f9e" d="M130 26Q103 9 119 4Q127 2 130 10Q133 2 141 4Q157 9 130 26"/>`
+ return `<svg class="occasionArt" viewBox="0 0 260 170" aria-hidden="true">${name==='Fika'?cup:name==='Semla'?bun:dinner}</svg>`
+}
 const themes = {
+ Fika:['#264e47','#fff2cc','#d58762','#ddbd7a','#92b69d'],
+ Semla:['#263e67','#fff4d8','#ffba62','#d18943','#accee1'],
+ Dinner:['#122f38','#ffe4aa','#d28e4a','#be4e54','#4e9692'],
+ 'Valentine dinner':['#70122e','#fff1d2','#fa566e','#ffbaab','#d79d61'],
+ Theatre:['#5b0d24','#ffe4b2','#c13047','#92152e','#e7b767'],
  Mello:['#27104d','#fff3b7','#ff4297','#39e4fa','#aa66ff'],
  Valentine:['#fff0e3','#69102e','#ca2046','#f88d9b','#bc7832'],
  Dune:['#301c1b','#ffe3ae','#ffb43b','#e57636','#ad4023'],
@@ -57,6 +93,17 @@ function paintTicket(c,design,palette,guest,details,ticket={}){
    c.restore()
   }
   for(const [x,y,size] of [[509,151,23],[657,45,21],[542,172,12],[607,28,12]])line('✦',x,y,size,size,colors[2])
+ }else if(design==='Theatre'){
+  c.fillStyle='#28081d';c.fillRect(512,0,193,184)
+  for(const x of [512,705]){
+   c.save();c.translate(x,0);if(x===705)c.scale(-1,1)
+   c.fillStyle=colors[0];c.fill(new Path2D('M0 0H98Q85 69 29 107L51 184H0Z'))
+   c.fillStyle=colors[1];c.fill(new Path2D('M10 0H56Q46 60 17 106L28 184H9Z'))
+   c.fillStyle=colors[2];c.fillRect(0,104,33,6)
+   c.restore()
+  }
+  line('✦',587,128,56,55)
+  c.fillStyle=colors[2];c.fillRect(512,180,193,4)
  }else if(design==='Dune'){
   c.fillStyle=colors[0];c.beginPath();c.arc(611,82,60,0,Math.PI*2);c.fill()
   c.strokeStyle=ink;c.lineWidth=1.5
@@ -136,6 +183,7 @@ function paintTicket(c,design,palette,guest,details,ticket={}){
 
 function suggestedGreeting(design){
  return {
+  Fika:'Coffee and a little time together?',Semla:'Save room for a semla!',Dinner:'Come to dinner?','Valentine dinner':'A table for two, just us.',Theatre:'The curtain is about to rise…',
   Mello:'Ready for Mello?',Valentine:'For you, my love.',Dune:'Something stirs beneath the sand.',
   Avengers:'Ready for your next mission?',Aurora:'Meet me under the stars.',
   Party:'Let’s celebrate together!',Disco:'Save me a dance?',Riviera:'A little sunshine for you.',
@@ -145,8 +193,15 @@ function suggestedGreeting(design){
 
 // The exported card is self-contained. Only explicitly selected fields cross this boundary.
 function surprisePage([design,count,title,venue,date,time,greeting="",seating],swedish=false){
- const motif=['Mello','Valentine','Dune','Avengers'].includes(design)?design:'classic'
+ const invite=Object.hasOwn(occasions,design)
+ const theatre=design==='Theatre'
+ const motif=design==='Valentine dinner'?'Valentine':['Theatre','Mello','Valentine','Dune','Avengers'].includes(design)?design:'classic'
  const palette={
+  Fika:['#102f28','#426950','#bb583b','#e6ac63','#ffedba'],
+  Semla:['#162947','#3d6991','#ae652d','#ffbf67','#fff2d6'],
+  Dinner:['#091b29','#365556','#b53e4a','#d19855','#ffe9b7'],
+  'Valentine dinner':['#420c24','#992043','#ee5777','#ffb29f','#ffebc5'],
+  Theatre:['#240413','#7d1b32','#c32342','#dcad52','#ffe1a1'],
   Mello:['#180946','#6828aa','#ff3991','#45d9ff','#fff1a6'],
   Valentine:['#420c24','#992043','#ee5777','#ffb29f','#ffebc5'],
   Dune:['#291315','#9c4920','#c65729','#efac62','#ffeab7'],
@@ -165,7 +220,7 @@ function surprisePage([design,count,title,venue,date,time,greeting="",seating],s
  const details=escape(JSON.stringify({title,venue,date,time,seating}))
  const whenWhere=escape([date,time,venue].filter(Boolean).join(' • '))
  const width=count>4?1350:2250
- const tickets=Array.from({length:count},(_,i)=>`<article><canvas width="${width}" height="${width*384/900}" role="img" aria-label="${t('Gäst','Guest')} ${i+1} · ${t('Ej giltig för entré','Not valid for entry')}"></canvas></article>`).join('')
+ const tickets=invite?'':Array.from({length:count},(_,i)=>`<article><canvas width="${width}" height="${width*384/900}" role="img" aria-label="${t('Gäst','Guest')} ${i+1} · ${t('Ej giltig för entré','Not valid for entry')}"></canvas></article>`).join('')
  const delivery={Dune:desertDelivery,Mello:stageDelivery,Valentine:stageDelivery}[motif]
 
  const heading=escape(greeting.trim()||(swedish?({
@@ -289,16 +344,38 @@ body.Valentine:before{background:radial-gradient(ellipse at 50% 40%,#ae3155,tran
  @keyframes lift{0%,100%{opacity:0}15%,80%{opacity:.33}50%{transform:translate(5vw,-60vh) rotate(25deg)}100%{transform:translate(-4vw,-120vh) rotate(-24deg)}}
  @keyframes wind{0%,100%{opacity:0}15%,75%{opacity:.56}50%{transform:translate(55vw,-7vh)}100%{transform:translate(110vw,4vh)}}
 }
+.occasionArt{display:block;width:min(64%,275px);margin:0 auto 20px;overflow:visible}
+.steam{animation:steam 3.2s ease-in-out infinite alternate}
+.flame{transform-origin:130px 70px;animation:flame 1.4s ease-in-out infinite alternate}
+.sugar{animation:sugar 3s linear infinite}
+@keyframes steam{to{transform:translate(5px,-12px);opacity:.28}}
+@keyframes flame{to{transform:scale(.88,1.14) rotate(-6deg)}}
+@keyframes sugar{from{transform:translateY(-16px);opacity:0}50%{opacity:1}to{transform:translateY(14px);opacity:0}}
+.Theatre #cover{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;overflow:auto;z-index:2;padding:60px 5%}
+.Theatre #cover[hidden]{display:none}
+.Theatre #cover:before,.Theatre #cover:after{content:'';position:fixed;top:0;bottom:0;width:50.3%;z-index:-1;background:repeating-linear-gradient(90deg,#380419,#84132c 26%,#ba3542 47%,#730b29 72%,#370418 100%) 0 0/14vw 100%;box-shadow:inset 0 10vh 15vh #24041388,inset 0 -7vh 8vh #27041980;transition:transform 2.45s cubic-bezier(.55,.02,.22,1);border-bottom:12px double #edc680}
+.Theatre #cover:before{left:0;border-right:1px solid #35041c}
+.Theatre #cover:after{right:0;border-left:1px solid #35041c}
+.Theatre #cover.go:before{transform:translateX(-104%)}
+.Theatre #cover.go:after{transform:translateX(104%)}
+.Theatre #cover.go>*{opacity:0;transition:opacity .32s}
+.Theatre #cover h1{text-shadow:0 3px 14px #28010c;max-width:620px}
+.Theatre #open{margin:24px auto 0}
+.Theatre .hint{margin:0;background:#ffe4aa;color:#4b0d1b}
+.Theatre #sound{z-index:4}
+.Theatre #cover small{letter-spacing:.35em}
+.Theatre .mail{display:none}
+@media(prefers-reduced-motion:reduce){.Theatre #cover:before,.Theatre #cover:after{transition:none}}
 </style><body data-theme="${design}" class="${motif}${delivery?' special':''}"><div id="sky" aria-hidden="true"></div>
 <button id="sound" aria-pressed="true">♫ ${t('Ljud','Sound')} <span>●</span></button>
-<main><div id="cover">${delivery?'<div id="breach" hidden aria-hidden="true"></div>':`<small>✦ &nbsp; ${t('HEMLIG POST','SPECIAL DELIVERY')} &nbsp; ✦</small>
+<main><div id="cover">${delivery?'<div id="breach" hidden aria-hidden="true"></div>':`<small>✦ &nbsp; ${theatre?'THEATRE & BALLET':invite?'YOU’RE INVITED':t('HEMLIG POST','SPECIAL DELIVERY')} &nbsp; ✦</small>
 <h1>${heading}</h1>
 `}
-<button id="open">${delivery?`<span id="summon"><span class="beacon" aria-hidden="true">${intro[0]}</span><small>${intro[1]}</small><strong>${heading}</strong><span class="hint">${intro[2]}</span></span>`:''}<span class="mail" aria-hidden="true"><span class="paper">✦</span><span class="front"></span><span class="lid"></span><span class="seal">${({Mello:"♫",Dune:"☀",Avengers:"ϟ"})[motif]||"♥"}</span></span>${delivery?'':`<span class="hint">${t('Öppna kuvertet','Open the envelope')}</span>`}</button></div>
+<button id="open">${delivery?`<span id="summon"><span class="beacon" aria-hidden="true">${intro[0]}</span><small>${intro[1]}</small><strong>${heading}</strong><span class="hint">${intro[2]}</span></span>`:''}<span class="mail" aria-hidden="true"><span class="paper">✦</span><span class="front"></span><span class="lid"></span><span class="seal">${({Mello:"♫",Dune:"☀",Avengers:"ϟ"})[motif]||"♥"}</span></span>${delivery?'':`<span class="hint">${theatre?'Raise the curtain':t('Öppna kuvertet','Open the envelope')}</span>`}</button></div>
 <div id="number" hidden></div>
-<div id="result" hidden><small>✦ &nbsp; ${love?t('GLAD ALLA HJÄRTANS DAG','HAPPY VALENTINE’S DAY'):t('ÖVERRASKNING!','SURPRISE!')} &nbsp; ✦</small>
-<h1 tabindex="-1">${love?escape(title):t('Vi ska på Mello!','You’re going to '+escape(title)+'!')}</h1>
-<p>${love?t('Min favoritplats är bredvid dig.','My favourite seat is next to you.'):t('Du och jag, mamma och dotter. Vi sjunger med så högt vi kan!','Your gift tickets are here.')}</p>
+<div id="result" hidden>${invite?occasionArt(design):''}<small>✦ &nbsp; ${invite?'YOU’RE INVITED':love?t('GLAD ALLA HJÄRTANS DAG','HAPPY VALENTINE’S DAY'):t('ÖVERRASKNING!','SURPRISE!')} &nbsp; ✦</small>
+<h1 tabindex="-1">${invite||love?escape(title):t('Vi ska på Mello!','You’re going to '+escape(title)+'!')}</h1>
+<p>${invite?({Fika:'Let’s slow down over coffee and something sweet.',Semla:'You, me and a little too much whipped cream.',Dinner:'Let’s share a meal and a long conversation.','Valentine dinner':'My favourite place is across the table from you.'})[design]:love?t('Min favoritplats är bredvid dig.','My favourite seat is next to you.'):t('Du och jag, mamma och dotter. Vi sjunger med så högt vi kan!','Your gift tickets are here.')}</p>
 ${whenWhere?`<p class="details">${whenWhere}</p>`:''}<div hidden id="eventData">${details}</div>
 ${tickets}<button id="print">${t('Skriv ut eller spara som PDF','Print or save as PDF')}</button><button id="again">↻ &nbsp; ${t('Öppna igen','Open again')}</button></div></main>
 ${typeof cardMusic!=='undefined'&&cardMusic[design]?'<div id="piano" hidden>'+cardMusic[design]+'</div>':''}
@@ -525,6 +602,11 @@ function animateSurprise(colors,delivery,paint,design,ink){
   playing=true
   updateSound()
   if(enabled&&piano)startPiano()
+  if(design==='Theatre'){
+   get('result').hidden=false
+   get('cover').classList.add('go')
+   if(!reduced)await wait(2500)
+  }else{
   if(delivery)await delivery(get,wait,reduced,()=>enabled?bus:null)
   get('cover').classList.add('go')
   if(!reduced)await wait(delivery?3050:1230)
@@ -536,9 +618,11 @@ function animateSurprise(colors,delivery,paint,design,ink){
     await wait(550)
    }
   }
+  }
+  get('cover').hidden=true
   get('number').hidden=true;get('result').hidden=false
   get('result').querySelector('h1').focus({preventScroll:true});window.scrollTo(0,0)
-  if(!reduced)confetti()
+  if(!reduced&&design!=='Theatre')confetti()
  }
  get('print').onclick=()=>window.print()
  get('again').onclick=()=>{

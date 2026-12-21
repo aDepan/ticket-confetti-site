@@ -1,5 +1,5 @@
 // Embed 300+ dpi JPEG tickets without resampling. A4 dimensions in points.
-function ticketPDF(images){
+function ticketPDF(images,card=false){
  const chunks=[], offsets=[0], encoder=new TextEncoder()
  let size=0
  function write(data){
@@ -21,9 +21,9 @@ function ticketPDF(images){
   let refs='',commands=''
   images.slice(3*i,3*i+3).forEach((img,j)=>{
    const ref=3+2*pages+3*i+j
-   object(ref,'/Type /XObject /Subtype /Image /Width 2250 /Height 960 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode',img)
+   object(ref,'/Type /XObject /Subtype /Image /Width '+(card?'1500 /Height 2100':'2250 /Height 960')+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode',img)
    refs+='/T'+j+' '+ref+' 0 R '
-   commands+='q 531 0 0 226.56 32 '+(568-254*j)+' cm /T'+j+' Do Q\n'
+   commands+=card?'q 360 0 0 504 117.64 168.945 cm /T0 Do Q\n':'q 531 0 0 226.56 32 '+(568-254*j)+' cm /T'+j+' Do Q\n'
   })
   object(id,'/Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << '+refs+'>> >> /Contents '+(id+1)+' 0 R')
   object(id+1,'',encoder.encode(commands))

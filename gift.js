@@ -13,10 +13,11 @@ function openOptions(data){
  const heading=document.createElement('strong')
  heading.textContent=title
  const countLabel=document.createElement('span')
- countLabel.textContent=count+(count===1?' ticket':' tickets')
+ countLabel.textContent=Object.hasOwn(occasions,design)?'Invitation':count+(count===1?' ticket':' tickets')
  heading.append(countLabel)
  const seating=document.createElement('div')
  seating.className='seating'
+ seating.hidden=Object.hasOwn(occasions,design)
  seating.textContent=groups.map(({section,row,seats})=>[
   section&&'Section '+section,row&&'Row '+row,
   seats[0]&&(seats.length>1?'Seats ':'Seat ')+seats.join(', ')

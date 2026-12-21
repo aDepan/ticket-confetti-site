@@ -39,8 +39,8 @@ function makeId(){
 function snapshot(forRecipient=false){
  if(!value('title')){$('title').focus();return}
  if(tickets().length>12){alert('Use up to 12 tickets.');return}
- const data=[theme,tickets().length,...publicFields.map(value)]
- if(forRecipient&&$('includeSeats').checked){
+ const data=[theme,isInvite()?1:tickets().length,...publicFields.map(value)]
+ if(forRecipient&&!isInvite()&&$('includeSeats').checked){
   const seating=tickets().map(({section,row,seat})=>[section,row,seat])
   if(seating.some(entry=>entry.some(Boolean)))data.push(seating)
  }
@@ -75,16 +75,21 @@ function selectView(vault){
  window.scrollTo(0,0)
 }
 function start(data){
- reset()
+ for(const key of modeFields)$(key).value=''
+ $('note').value=''
+ replaceRows([{}])
+ modes[0]={theme:'Mello'}
+ modes[1]={theme:'Fika',title:occasions.Fika}
+ chooseTheme(data?.[0]||theme,true)
  editing=null
  if(data){
   const [design,n,...details]=data
   publicFields.forEach((key,i)=>$(key).value=details[i]??'')
   replaceRows(Array.from({length:n},()=>({})))
-  Array.from($('themes').children).find(btn=>btn.textContent===design).click()
+  chooseTheme(design,true)
  }
  $('clear').textContent='Clear all'
- $('status').textContent=data?'Editing a copy. The original will stay in your library.':'Import a booking or enter your event.'
+ $('status').textContent=data?'Editing a copy. The original will stay in your library.':isInvite()?'Enter a meeting place and time.':'Import a booking or enter your event.'
  $('saved').textContent='Only event details, greeting, count and style are saved.'
  selectView(false)
  render()
@@ -112,7 +117,7 @@ function drawCards(){
   card.append(banner,element('h2',title),element('p',[venue,date,time].filter(Boolean).join(' · ')))
   const details=element('details','')
   const latest=row.log.at(-1)
-  details.append(element('summary',n+' ticket'+(n>1?'s':'')+' · '+latest.action+' · '+new Date(latest.at).toLocaleDateString()))
+  details.append(element('summary',(Object.hasOwn(occasions,design)?'Invitation':n+' ticket'+(n>1?'s':''))+' · '+latest.action+' · '+new Date(latest.at).toLocaleDateString()))
   for(const item of [...row.log].reverse())details.append(element('small',item.action+' · '+new Date(item.at).toLocaleString()))
   card.append(details)
   const controls=element('div','')
@@ -152,7 +157,7 @@ $('draft').onclick=async()=>{
  if(!same(editing,data))editing={id:makeId(),data}
  try{
   await storeEvent(editing.id,data,'Draft')
-  $('saved').textContent='Saved to My surprises. Files, seats and notes excluded.'
+  $('saved').textContent=isInvite()?'Invitation saved to My surprises.':'Saved to My surprises. Files, seats and notes excluded.'
  }catch{unavailable()}
 }
 $('share').onclick=()=>{

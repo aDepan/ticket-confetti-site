@@ -65,7 +65,50 @@ function draw(ticket,guest=1,design=theme){
   title:value('title'),venue:value('venue'),date:value('date'),time:value('time'),note:value('note')
  },ticket)
 }
+const isInvite=()=>Object.hasOwn(occasions,theme)
+const modes=[{theme:'Mello'},{theme:'Fika',title:occasions.Fika}]
+const modeFields=['title','venue','date','time','greeting']
+function chooseTheme(name,restore=false){
+ const from=Number(isInvite()),to=Number(Object.hasOwn(occasions,name))
+ if(!restore&&from!==to){
+  for(const key of modeFields){
+   modes[from][key]=$(key).value
+   $(key).value=modes[to][key]??''
+  }
+ }
+ if(!restore&&to&&(!value('title')||Object.values(occasions).includes(value('title'))))$('title').value=occasions[name]
+ theme=name
+ modes[to].theme=name
+ $('builder').classList.toggle('inviting',!!to)
+ $('ticketMode').setAttribute('aria-pressed',!to)
+ $('inviteMode').setAttribute('aria-pressed',!!to)
+ $('eventLabel').textContent=to?'Invitation title':'Event'
+ $('invitePreview').hidden=!to
+ $('status').textContent=to?'Add a meeting place and time. No tickets or seats are shared.':'Check your event details before sharing.'
+ $('tryGift').textContent=name==='Theatre'?'▷ Preview curtains':to?'▷ Preview invitation':'▷ Preview envelope'
+ $('saved').textContent=to?'Invitations are saved on this browser.':'Seats, print notes and files stay out of history.'
+ for(const b of $('themes').children){
+  b.hidden=Object.hasOwn(occasions,b.textContent)!==!!to
+  b.setAttribute('aria-pressed',b.textContent===theme)
+ }
+ updateSuggestion()
+ render()
+}
+$('ticketMode').onclick=()=>chooseTheme(modes[0].theme)
+$('inviteMode').onclick=()=>chooseTheme(modes[1].theme)
 function render(){
+ if(isInvite()){
+  const preview=$('invitePreview')
+  preview.style.background=themes[theme][0]
+  preview.style.color=themes[theme][1]
+  preview.innerHTML=occasionArt(theme)
+  for(const [tag,text] of [['strong',value('title')||occasions[theme]],['span',[value('date'),value('time'),value('venue')].filter(Boolean).join(' · ')]]){
+   const line=document.createElement(tag)
+   line.textContent=text
+   preview.append(line)
+  }
+  return
+ }
  const list=tickets()
  index%=list.length
  $('count').textContent='Ticket '+(index+1)+' of '+list.length
@@ -93,16 +136,17 @@ for(const [name,palette] of Object.entries(themes)){
  swatch.style.background='linear-gradient(120deg,'+palette.map((col,i)=>col+' '+i*20+'% '+(i+1)*20+'%').join(',')+')'
  btn.append(swatch,name)
  btn.setAttribute('aria-pressed',theme===name)
- btn.onclick=()=>{
-  theme=name
-  updateSuggestion()
-  for(const b of $('themes').children)b.setAttribute('aria-pressed',btn===b)
-  render()
- }
+ btn.hidden=Object.hasOwn(occasions,name)
+ btn.onclick=()=>chooseTheme(name)
  $('themes').append(btn)
 }
 $('next').onclick=()=>{index++;render()}
 function reset(){
+ if(isInvite()){
+  for(const key of modeFields)$(key).value=''
+  render()
+  return
+ }
  replaceRows([{}])
  fields.forEach(f=>f.value='')
  index=0;render()
@@ -111,6 +155,7 @@ $('clear').onclick=()=>{reset();$('status').textContent='Enter details or import
 document.querySelector('form').onsubmit=e=>e.preventDefault()
 fields.forEach(f=>f.oninput=()=>{$('clear').textContent='Clear all';render()})
 $('save').onclick=()=>{
+ if(isInvite())return
  $('title').setCustomValidity(value('title')?'':'Enter an event name')
  if(!$('title').reportValidity())return
  if(tickets().length>12)return alert('Please export up to 12 seats at a time.')

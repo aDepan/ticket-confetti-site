@@ -127,3 +127,22 @@ body:has(#options[open]){overflow:hidden}
  #feedback:not(:empty){margin-top:7px}
  #generated{margin:6px 0}
 }
+
+#shareBody:has(#qrView:not([hidden]))>:not(#qrView){display:none}
+#qrShow,#qrPdf{color:#432018;background:#ffe4d5;border-color:#efb89d}
+#qrShow{white-space:nowrap;flex:none}
+#qrBack{padding:7px 0;color:#953923;background:none;border:0}
+#qrCanvas{width:min(100%,290px,36vh);height:auto;margin:8px auto 16px;transform:none;filter:drop-shadow(0 6px 8px #21152926)}
+#qrHint{display:block;margin:10px 0}
+#qrView .actions{margin-bottom:2px}
+@media(max-width:410px){#generated{display:grid;grid-template-columns:1fr 1fr}#url{grid-column:1/-1}}
+
+#kinds{display:inline-flex;gap:6px;border-radius:14px;background:#eeeae2;padding:5px;margin:0 0 24px}
+#kinds button{border:0;background:transparent;padding:10px 24px}
+#kinds [aria-pressed=true]{background:#252622;color:white;outline:none}
+#kinds button:focus-visible{outline:2px solid #ac4425}
+.inviting :is(.upload,#ticketOnly,#printPreview,#next,.seatOption,#seatHelp,#save,center){display:none}
+#invitePreview{border-radius:18px;text-align:center;padding:24px;margin-bottom:22px;overflow-wrap:anywhere}
+#invitePreview svg{width:min(52%,200px);display:block;margin:auto}
+#invitePreview strong{display:block;font:italic bold clamp(28px,4vw,48px)/1.1 Georgia;margin:12px auto}
+#invitePreview span{display:block;margin-top:12px;line-height:1.55}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4UQvpF+ieN6jpVQDu2/WyEYNl+OpYz/NCSkiXZajzY0=' 'sha256-K3uz6xTLXv2xZA3DGZZWwvvI7vsNaZB1X/XQmtHJjfA=' 'sha256-UdIfhgFnD8TfXnCGXeLNND/vvv8kogGPE8z4kZn09f4=' 'sha256-wRIUjs0ls3Ih3vdFI3vHYt5zA4/0/C7zTQm+8e+dI18=' 'sha256-Le8tJ3CYcWbnoOc9VV20e9e/vItXDUlZf/mF2jQVjDE=' 'sha256-m03V0wPfoQ42fuoBOf3FGmsp2HOTrpbJhJ64p6giyK4=' 'sha256-su0OlE0IpSFZdvAYnTVByQTORrYZ+bNLyatwLrpQxVg=' 'sha256-iEcCG+8Z9+EvJ6VliVn6veBGd3GA82YsJilLlrUCIng=' 'sha256-ezOjwg6VEAtUKG4bzJT/qQYYYMk106VYWDEue4qVjdo=' 'sha256-TmstNbOd8iyUQhJitKW4Hpaa+tAXQho8ltRW/zOG3rI=' 'sha256-bvb3Xs4eILZHUmphKgFUPG8bC2WuYAc64WtJ2LwWJnM='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: ; worker-src 'self'; frame-src 'self' about:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4UQvpF+ieN6jpVQDu2/WyEYNl+OpYz/NCSkiXZajzY0=' 'sha256-4wBQ2xbLKgsHn45KnXJmOursrQlPVXf2+vNIyF4iu5I=' 'sha256-ar0aE/N7hnKnnl08TXPnKl8KZZX8UWt94SOCSvWQWRo=' 'sha256-RbMGhJFhzdcoQ2LOv/EsXb748im6WePyJWnk+iicqtM=' 'sha256-ru3zgKQuXtyL+lGMg/INMgPOLbCd04z31Sh3QaZEnVQ=' 'sha256-Qj0UJNhBtSWD5IsO3RrdQpZ9D1irE05PhSZ0GjVKGUE=' 'sha256-ZtS0PzfHotwNmUlgNXpgCV7wHT/9Kl2qEhK4ScAavq8=' 'sha256-1A8KTwFFPT7W/t3q5rBImyQrhwL8QSyP/0EYOgb0kyo=' 'sha256-mXzjjU9OWC5n0daC05IDEBIP2QZRASFbTJkJ5MH1N7k=' 'sha256-ljVkDQeUcjhNbzuV64GQIicqRCK0jzNHxx4+YI82T94=' 'sha256-DZu5zEXe19FVPiSBqJWAb8ldSv+YfmSQibdrT9ODvzc=' 'sha256-Tn89Ev+DfaQe6jMDMh9ZOd2/1lY9YUk/wCln4VnEHH4=' 'sha256-d/0G3CI3YC0L4Wq3LYBiOHlE3g8sIYionh+/eNF/pZg=' 'sha256-Qq2Bu5RqBhXkEx5VbAl/R6LTJ7UfI1Cp7Lgpac6a3WY=' 'sha256-jjgm8LCDymdh6lZ7B/0B8EhT2DeClMurylGYouwYvZw=' 'sha256-iHo8O1CU2MH2BVmF6bult86xryW9x/H9DbvMZSOjqP4='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: ; worker-src 'self'; frame-src 'self' about:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
 function redirectInvitation(){
  if(!/^#(v2|gift)=/.test(location.hash))return false
@@ -24,23 +24,24 @@ window.addEventListener('hashchange',redirectInvitation)
 </main><main id="builder">
 <h1>Give them <em>something to open.</em></h1>
 <p>Choose a style, preview the opening and share a surprise.</p>
+<div id="kinds" role="group" aria-label="Gift type"><button id="ticketMode" aria-pressed="true">Tickets</button><button id="inviteMode" aria-pressed="false">Invitations</button></div>
 <div class="layout">
 <form id="ticketForm" autocomplete="off">
 <label class="upload">↑ &nbsp; Import booking <small>PDF or screenshot ≤ 12 MB · 16 MP · TXT ≤ 128 KB</small><input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt"></label>
 <div role="status" id="status">Try the sample below or enter your own details.</div>
 <div class="bar"><b>Event details</b><button type="button" id="clear">Clear sample</button></div>
-<label>Event<input id="title" maxlength="55" required value="Midnight Disco"></label>
+<label><span id="eventLabel">Event</span><input id="title" maxlength="55" required value="Midnight Disco"></label>
 <label>Venue<input id="venue" maxlength="58" value="Luna Hall, Stockholm"></label>
 <div class="row"><label>Date<input id="date" maxlength="28" value="14 August 2027"></label><label>Time<input id="time" maxlength="12" value="20:00"></label></div>
-<div class="bar ticketBar"><b>Tickets</b><small id="ticketCount"></small></div>
+<div id="ticketOnly"><div class="bar ticketBar"><b>Tickets</b><small id="ticketCount"></small></div>
 <div class="ticketHead" aria-hidden="true"><span>#</span><span>Section</span><span>Row</span><span>Seat</span></div>
 <div id="tickets"></div>
 <button id="addTicket" type="button">＋ Add ticket</button>
 <small>One row per ticket. Leave the seat blank for general admission.</small>
 <label>Printed message · private<input id="note" maxlength="70" value="You and me, dancing all night!"></label>
-</form>
-<section><div class="bar"><b>Print preview</b><span id="count"></span></div>
-<div class="stage"><canvas width="2250" height="960" aria-label="Gift ticket preview"></canvas></div>
+</div></form>
+<section><div id="invitePreview" hidden></div><div id="printPreview"><div class="bar"><b>Print preview</b><span id="count"></span></div>
+<div class="stage"><canvas width="2250" height="960" aria-label="Gift ticket preview"></canvas></div></div>
 <div class="bar"><b>Pick a style</b><button id="next">Next ticket →</button></div>
 <div id="themes"></div>
 <label>Opening greeting · shared with guests<input id="greeting" form="ticketForm" maxlength="80" aria-describedby="greetingHelp"></label>
@@ -55,6 +56,13 @@ window.addEventListener('hashchange',redirectInvitation)
 <dialog id="options" aria-labelledby="shareTitle">
 <div class="bar"><b id="shareTitle">Send a surprise</b><button id="close" aria-label="Close">✕</button></div>
 <div id="shareBody">
+<div id="qrView" hidden>
+<button id="qrBack">← Link settings</button>
+<canvas id="qrCanvas" width="1500" height="2100" aria-label="Printable QR gift card"></canvas>
+<label>Printed caption<input id="cardCaption" maxlength="36" placeholder="A surprise for you"></label>
+<small id="qrHint"></small>
+<div class="actions"><button id="qrPdf">Download PDF · A4</button><button id="qrPng">Save PNG</button></div>
+</div>
 <div id="summary"></div>
 <small>Check shared details for names and booking codes.</small>
 <div class="actions"><button id="preview">Preview opening</button><button id="offline">Save plain HTML</button></div>
@@ -65,17 +73,17 @@ window.addEventListener('hashchange',redirectInvitation)
 <small id="passHint">Share the passphrase separately. Use several random words. We cannot recover it.</small>
 <label id="expiryLabel" hidden>Expires after<select id="days"><option value="1">1 day</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="180">180 days</option></select></label>
 <small id="retention"></small>
-<button id="generate">Create link</button></fieldset>
+<button id="generate">Create link &amp; QR</button></fieldset>
 <div id="feedback" role="status"></div>
 <div id="generated" hidden><input id="url" aria-label="Gift link" autocomplete="off" readonly>
-<button id="copy">Copy link</button>
+<button id="copy">Copy link</button><button id="qrShow">QR card</button>
 </div><button id="mark">Mark as sent</button><small id="markStatus" role="status"></small></div></dialog>
 <center>Up to 3 per sheet · Print at actual size on matte card<br>For gifting only. Bring the original tickets for entry.</center>
 </section></div></main></div>
 <div hidden id="player"><iframe title="Open the surprise" sandbox="allow-scripts allow-modals"></iframe><button hidden id="back">← Builder</button></div>
 <script>
 if(!document.documentElement.hidden){
- for(const file of ['tesseract.min.js','pdf.js','music.js','surprise.js','app.js','envelope.js','codec.js','transport.js','gift.js','library.js','sharing.js']){
+ for(const file of ['tesseract.min.js','pdf.js','music.js','surprise.js','app.js','envelope.js','codec.js','transport.js','gift.js','library.js','sharing.js','qr.js','qr-card.js']){
   const script=document.createElement('script')
   script.async=false
   script.src=file

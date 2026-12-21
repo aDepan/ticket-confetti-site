@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZQ3275zU4GCa5qqFYrc8dfgDIUlbPq/LIE8SDFHdMNI=' 'sha256-Vss6DWGIwqy3KobM9AOq97cZlEXJgr5F2HRanuWa+IU=' 'sha256-jkmwSb2aUbe7B2Ccxy0ZdWx6h0vUoOvf+vIjvdVPDbU=' 'sha256-MzrW4aTqPUcobCK4W5jCEG2NxmEbaKb1fIzlGDK+LpE=' 'sha256-eNRhaoqdFH+Xrb50lGBdBiQRZysm4z4IuyYatM4Ozhk=' 'sha256-s8E7zt6/EYiODtiINu/upYM0los4eoN4oWhweBckV/s=' 'sha256-7QTk0PzKw6ORlZioDITF31P2156bBpgS0XDpspgTfiA=' 'sha256-ezOkfG2NuBG3uMMmzMCT+/9sLZgNjKq7H/VTph2WNm4=' 'sha256-/t8PE06GgsL3eMiu0hSdHeXeG820wZlpuqnO94Rwnv4='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: ; worker-src 'self'; frame-src 'self' about:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket Confetti • Printable gift tickets</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<div id="editor"><header><strong><i>✳</i> Ticket Confetti</strong><nav><button id="buildTab" aria-pressed="true">Builder</button><button id="vaultTab" aria-pressed="false">My surprises <span id="total"></span></button></nav></header>
+<main id="vault" hidden>
+<div class="bar"><h1>My <em>surprises</em></h1><button id="newGift">＋ New surprise</button></div>
+<div id="manage" hidden><h2>Manage encrypted links</h2><small>Controls are stored only in this browser and excluded from backups. Revocation stops future downloads. It cannot erase copies.</small><div id="links"></div></div><p id="vaultHint">Saved in this browser. Download a backup before moving devices or clearing site data.</p>
+<div class="tools"><input type="search" id="search" aria-label="Search surprises" placeholder="Search events, venues or styles"><select id="filter" aria-label="Filter by status"><option value="">All statuses</option><option>Draft</option><option>Prepared</option><option>Sent</option></select>
+<button id="backup">Backup</button><button id="restore">Restore</button><input id="importData" type="file" accept=".json" hidden></div>
+<p id="vaultStatus" role="status"></p><div id="cards"></div>
+</main><main id="builder">
+<h1>Give them <em>something to open.</em></h1>
+<p>Choose a style, preview the opening and share a surprise.</p>
+<div class="layout">
+<form id="ticketForm" autocomplete="off">
+<label class="upload">↑ &nbsp; Import booking <small>PDF or screenshot ≤ 12 MB · 16 MP · TXT ≤ 128 KB</small><input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt"></label>
+<div role="status" id="status">Try the sample below or enter your own details.</div>
+<div class="bar"><b>Event details</b><button type="button" id="clear">Clear sample</button></div>
+<label>Event<input id="title" maxlength="55" required value="Midnight Disco"></label>
+<label>Venue<input id="venue" maxlength="58" value="Luna Hall, Stockholm"></label>
+<div class="row"><label>Date<input id="date" maxlength="28" value="14 August 2027"></label><label>Time<input id="time" maxlength="12" value="20:00"></label></div>
+<div class="bar ticketBar"><b>Tickets</b><small id="ticketCount"></small></div>
+<div class="ticketHead" aria-hidden="true"><span>#</span><span>Section</span><span>Row</span><span>Seat</span></div>
+<div id="tickets"></div>
+<button id="addTicket" type="button">＋ Add ticket</button>
+<small>One row per ticket. Leave the seat blank for general admission.</small>
+<label>Printed message · private<input id="note" maxlength="70" value="You and me, dancing all night!"></label>
+</form>
+<section><div class="bar"><b>Print preview</b><span id="count"></span></div>
+<div class="stage"><canvas width="2250" height="960" aria-label="Gift ticket preview"></canvas></div>
+<div class="bar"><b>Pick a style</b><button id="next">Next ticket →</button></div>
+<div id="themes"></div>
+<label>Opening greeting · shared with guests<input id="greeting" form="ticketForm" maxlength="80" aria-describedby="greetingHelp"></label>
+<small id="greetingHelp">Leave blank to use the suggestion.</small>
+<button type="button" id="suggestion" form="ticketForm"></button>
+<div class="tools"><button id="draft">Save draft</button><button id="tryGift">▷ Preview envelope</button></div>
+<small id="saved" role="status">History saves event details, greeting, count and style on this device. Seats, print notes and files stay out of history.</small>
+<button id="save">↓ &nbsp; Download A4 PDF</button>
+<button id="share">✉ &nbsp; Share surprise</button>
+<dialog id="options">
+<div class="bar"><b>Send a surprise</b><button id="close" aria-label="Close">✕</button></div>
+<p id="summary"></p>
+<small>Only these details are shared. Check them for names and booking codes.</small>
+<div class="actions"><button id="preview">Preview opening</button><button id="offline">Save plain HTML</button></div>
+<small>Downloaded HTML and printed copies are always readable. Passwords apply only to new links.</small>
+<fieldset id="settings"><legend>Link privacy</legend>
+<label>Access<select id="access"><option value="p">Link + separate passphrase</option><option value="s">Anyone with the link</option></select></label>
+<label id="passLabel">Use a unique passphrase of 12–128 characters<input type="password" id="pass" autocomplete="new-password" maxlength="128"></label>
+<small id="passHint">Share the passphrase separately. Use several random words. We cannot recover it.</small>
+<label id="expiryLabel" hidden>Expires after<select id="days"><option value="1">1 day</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="180">180 days</option></select></label>
+<small id="retention"></small>
+<button id="generate">Create link</button></fieldset>
+<div id="feedback" role="status"></div>
+<div id="generated" hidden><input id="url" aria-label="Gift link" autocomplete="off" readonly>
+<button id="copy">Copy link</button>
+</div><button id="mark">Mark as sent</button><small id="markStatus" role="status"></small></dialog>
+<center>Up to 3 per sheet · Print at actual size on matte card<br>For gifting only. Bring the original tickets for entry.</center>
+</section></div></main></div>
+<main id="gate" hidden><h1>A surprise <em>for you.</em></h1>
+<p id="gateMsg" role="status">Opening your invitation…</p>
+<div id="lock" hidden><label>Passphrase<input id="unlockPass" type="password" autocomplete="off" maxlength="128"></label><button id="unlock">Open envelope</button></div></main>
+<div hidden id="player"><iframe title="Open the surprise" sandbox="allow-scripts allow-modals"></iframe><button hidden id="back">← Builder</button></div>
+<script src="tesseract.min.js"></script><script src="pdf.js"></script><script src="music.js"></script><script src="surprise.js"></script><script src="app.js"></script><script src="envelope.js"></script><script src="gift.js"></script><script src="library.js"></script><script src="sharing.js"></script></body></html>

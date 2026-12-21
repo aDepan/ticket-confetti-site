@@ -1,12 +1,3 @@
-const service=document.querySelector('meta[name="firebase-project"]')?.content
-let transport
-async function api(payload){
- if(!service)throw Error('Firebase is not configured')
- transport??=import('./firebase.min.js').then(({connect})=>connect({
-  projectId:service,apiKey:document.querySelector('meta[name="firebase-key"]').content
- },service==='demo-ticket-confetti'))
- return (await transport)(payload)
-}
 // Local controls contain link IDs and dates only. Firebase Auth proves ownership.
 async function controls(run,write=false){
  const connection=await new Promise((ok,fail)=>{
@@ -113,7 +104,7 @@ $('generate').onclick=async()=>{
    if(!$('vault').hidden)await showControls()
   }
   if(run!==generation)return
-  const url=location.origin+location.pathname+'#v2='+suffix
+  const url=new URL('ticket.html',location.href).href+'#v2='+suffix
   $('url').value=url
   $('generated').hidden=false
   $('pass').value=''
@@ -123,33 +114,3 @@ $('generate').onclick=async()=>{
   if(run===generation)$('feedback').textContent='Could not create a link. Wait five seconds, check your connection and allow browser storage.'
  }finally{if(run===generation)$('settings').disabled=false}
 }
-async function receive(){
- if(!location.hash.startsWith('#v2='))return
- $('editor').hidden=true
- $('gate').hidden=false
- const token=location.hash.slice(4)
- try{
-  const {mode,id,body}=envelopeCrypto.parse(token)
-  const reveal=async password=>{
-   // Re-check the server on each attempt so an already revoked link cannot
-   // be opened from an earlier password prompt.
-   const remote=body?undefined:(await api({action:'read',id})).body
-   const data=await envelopeCrypto.open(token,password,remote)
-   $('unlockPass').value=''
-   $('gate').hidden=true
-   showGift(data)
-  }
-  if(mode==='s')return await reveal(null)
-  $('gateMsg').textContent='Enter the passphrase shared by the sender. Never enter an account password here.'
-  $('lock').hidden=false
-  $('unlockPass').focus()
-  $('unlockPass').onkeydown=e=>{if(e.key==='Enter')$('unlock').click()}
-  $('unlock').onclick=async()=>{
-   $('unlock').disabled=true
-   try{await reveal($('unlockPass').value)}
-   catch{$('gateMsg').textContent='Check your passphrase. The link may also have expired or been revoked.'}
-   finally{$('unlock').disabled=false}
-  }
- }catch{$('gateMsg').textContent='This link is invalid, expired or unavailable.'}
-}
-receive()

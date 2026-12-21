@@ -68,7 +68,33 @@ nav button[aria-pressed=true],#draft,#mark{background:#242521;color:white;outlin
 #unlock,#generate{margin-top:16px;background:#242521;color:white}
 #links div{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:12px;flex-wrap:wrap}
 #options .actions #offline{margin:0}
-#options{max-height:90vh}
+body:has(#options[open]){overflow:hidden}
+#options{--pad:clamp(16px,4vw,24px);width:min(94vw,510px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:0;overflow:hidden;box-shadow:0 20px 70px #21152940}
+#options[open]{display:flex;flex-direction:column}
+#options>.bar{flex:none;padding:14px var(--pad) 12px;border-bottom:1px solid #eeeae5}
+#close{width:34px;height:34px;border-radius:50%;background:#faf4ef}
+#shareBody{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d2c4bd transparent;margin:6px 5px 10px;padding:8px calc(var(--pad) - 5px) 8px;min-height:0}
+#shareBody::-webkit-scrollbar{width:6px}
+#shareBody::-webkit-scrollbar-thumb{background:#d2c4bd;border-radius:12px}
+#summary{font-size:15px;line-height:1.45;margin:0 0 7px;color:#312822}
+#summary strong{display:block;font-size:17px}
+#summary .seating{margin-top:7px;padding:8px 11px;background:#faf5f0;color:#6b392a;border-radius:9px;font-size:14px}
+#shareBody>small{display:block;line-height:1.4}
+#options .actions{margin:13px 0 8px}
+#options .actions button{padding:10px 6px;font-size:14px}
+#settings{min-width:0;margin:13px 0 10px;padding:5px 14px 12px}
+#settings legend{font-weight:bold;font-size:14px;padding:0 5px}
+#settings label{margin:7px 0}
+#settings small{margin:6px 0;line-height:1.42}
+#settings select,#settings input{margin:5px 0;padding:10px;max-width:100%}
+#settings #generate{margin:12px 0 0}
+#feedback:not(:empty){margin:12px 0 6px;line-height:1.4}
+#generated{display:flex;gap:8px;margin:9px 0;scroll-margin-bottom:12px}
+#generated #url{min-width:0;flex:1;margin:0}
+#generated #copy{flex:none;width:auto;margin:0}
+#mark{margin-top:4px}
+#markStatus:empty{display:none}
+@media(max-width:390px){#options{--pad:14px}#settings{padding-inline:10px}#options .actions{gap:7px}}
 
 .ticketBar{margin:22px 0 8px}
 .ticketHead,.ticketRow{display:grid;grid-template-columns:18px minmax(0,1.4fr) repeat(2,minmax(0,1fr)) 32px;align-items:center;gap:6px;padding:5px;border-radius:12px;color:#664567;font-size:12px;font-weight:700}
@@ -87,3 +113,17 @@ nav button[aria-pressed=true],#draft,#mark{background:#242521;color:white;outlin
 #includeSeats{margin:0;width:18px;height:18px;accent-color:#96361f;flex:none}
 #seatHelp{display:block;margin:7px 0 18px 28px}
 #summary{overflow-wrap:anywhere;white-space:pre-line}
+
+#summary strong{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#summary strong span{white-space:nowrap;font-size:13px;font-weight:normal;color:#655951}
+@media(max-height:700px){
+ #options>.bar{padding-block:7px}
+ #shareBody{margin-block:4px;padding-block:5px}
+ #summary{font-size:14px;line-height:1.35}
+ #summary .seating{margin-top:5px;padding-block:6px}
+ #options .actions{margin:8px 0 6px}
+ #settings{margin:8px 0;padding-block:0 9px}
+ #settings #generate{margin-top:8px}
+ #feedback:not(:empty){margin-top:7px}
+ #generated{margin:6px 0}
+}

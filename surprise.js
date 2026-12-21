@@ -264,7 +264,32 @@ body.Valentine:before{background:radial-gradient(ellipse at 50% 40%,#ae3155,tran
 @keyframes solo{from{transform:translateY(120px) scale(.3);opacity:0}to{transform:rotate(8deg)}}
 @keyframes sweep{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 @keyframes fadeStage{to{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
-</style><body class="${motif}${delivery?' special':''}"><div id="sky" aria-hidden="true"></div>
+/* Decorative layers live behind the card, independent of the reveal timeline. */
+#sky{overflow:hidden}
+@media screen and (prefers-reduced-motion:no-preference){
+ #sky:before,#sky:after{content:'';position:absolute;inset:-15%;animation:drift 18s ease-in-out infinite alternate}
+ #sky:after{animation-duration:26s;animation-direction:alternate-reverse}
+ .Dune #sky:before{background:radial-gradient(ellipse 75% 13% at 20% 75%,#ec944e45,transparent 85%),radial-gradient(ellipse 55% 9% at 88% 73%,#ffbe7355,transparent 85%)}
+ .Dune #sky:after{background:radial-gradient(ellipse 80% 34% at 20% 107%,#692218a6 99%,transparent 99.5%)}
+ .Mello #sky:before,.Mello #sky:after{background:conic-gradient(from -32deg at 50% 95%,transparent,#ff4ac437 9deg,transparent 18deg,transparent 50deg,#5ff7ff33 62deg,transparent 74deg);transform-origin:50% 95%;animation-name:spotlights;animation-duration:8s}
+ .Mello #sky:after{animation-duration:13s}
+ [data-theme="Aurora"] #sky:before,[data-theme="Aurora"] #sky:after{background:linear-gradient(112deg,transparent 24%,#33ffc826 35%,#58ffe95e 39%,transparent 46%,#a284ff54 62%,transparent 75%);mask-image:linear-gradient(black,transparent 85%);animation-name:ribbons}
+ [data-theme="Riviera"] #sky:before,[data-theme="Riviera"] #sky:after{background:radial-gradient(ellipse 65% 24% at 32% 94%,#4fe0dc35 97%,#b4ffed55 99%,transparent 100%);animation-duration:10s}
+ [data-theme="Riviera"] #sky:after{background-position:45vw 4vh;animation-duration:17s}
+ [data-theme="Velvet"] #sky:before{background:repeating-linear-gradient(96deg,transparent 0,#ffbb7621 6%,#29071f33 12%,transparent 20%)}
+ [data-theme="Party"] #sky:before,.Valentine #sky:before{background:radial-gradient(circle at 22% 30%,#ffde9e25,transparent 19%),radial-gradient(circle at 75% 74%,#ff91b936,transparent 25%)}
+ [data-theme="Disco"] #sky:before,.Avengers #sky:before{inset:-24vmax;background:repeating-conic-gradient(transparent 0deg,#ffcc801a 5deg,transparent 10deg,transparent 25deg);animation:turnSky 95s linear infinite}
+ .Avengers #sky:before{animation-duration:160s}
+ #sky .fleck{position:absolute;left:var(--x);top:108%;opacity:0;color:var(--gold);font-size:var(--size);animation:lift var(--speed) linear var(--delay) infinite}
+ .Dune #sky .fleck{left:-3%;top:var(--x);animation-name:wind;border-radius:50%;width:4px;height:2px;background:#ffd49f}
+ @keyframes turnSky{to{transform:rotate(360deg)}}
+ @keyframes drift{from{transform:translate(-8%,2%) rotate(-3deg)}to{transform:translate(8%,-3%) rotate(3deg)}}
+ @keyframes ribbons{from{transform:skewX(-14deg) translateX(-8%)}to{transform:skewX(14deg) translateX(10%)}}
+ @keyframes spotlights{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+ @keyframes lift{0%,100%{opacity:0}15%,80%{opacity:.33}50%{transform:translate(5vw,-60vh) rotate(25deg)}100%{transform:translate(-4vw,-120vh) rotate(-24deg)}}
+ @keyframes wind{0%,100%{opacity:0}15%,75%{opacity:.56}50%{transform:translate(55vw,-7vh)}100%{transform:translate(110vw,4vh)}}
+}
+</style><body data-theme="${design}" class="${motif}${delivery?' special':''}"><div id="sky" aria-hidden="true"></div>
 <button id="sound" aria-pressed="true">♫ ${t('Ljud','Sound')} <span>●</span></button>
 <main><div id="cover">${delivery?'<div id="breach" hidden aria-hidden="true"></div>':`<small>✦ &nbsp; ${t('HEMLIG POST','SPECIAL DELIVERY')} &nbsp; ✦</small>
 <h1>${heading}</h1>
@@ -435,6 +460,16 @@ function animateSurprise(colors,delivery,paint,design,ink){
   star.textContent=i%6?'•':'✦'
   star.style.cssText='left:'+Math.random()*98+'%;top:'+Math.random()*97+'%;font-size:'+(i%6?7:16)+'px;animation-delay:-'+Math.random()*4+'s'
   get('sky').append(star)
+ }
+ if(!reduced){
+  const symbol={Valentine:'♥',Mello:'♫',Party:'◆',Disco:'✦',Dune:''}[design]
+  if(symbol!==undefined)for(let i=0;i<16;i++){
+   const fleck=document.createElement('span')
+   fleck.className='fleck'
+   fleck.textContent=symbol
+   fleck.style.cssText='--x:'+Math.random()*100+'%;--size:'+(10+Math.random()*12)+'px;--speed:'+(13+Math.random()*12)+'s;--delay:-'+Math.random()*24+'s'
+   get('sky').append(fleck)
+  }
  }
  function updateSound(){
   if(enabled){

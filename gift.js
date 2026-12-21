@@ -24,12 +24,30 @@ let gift
 function openOptions(data){
  gift=data
  $('markStatus').textContent=''
- $('summary').textContent=[...gift.slice(2,7),data[0],gift[1]+' × gift ticket'].filter(Boolean).join(' · ')
- $('summary').textContent+='\n'+(data[7]?data[7].map(([section,row,seat],i)=>
-  'Ticket '+(i+1)+' · '+([section&&'Section '+section,row&&'Row '+row,seat&&'Seat '+seat].filter(Boolean).join(' · ')||'Unassigned')
- ).join('\n'):'Seating not included.')
+ const [design,count,title,venue,date,time,greeting,seats]=data
+ const groups=[]
+ for(const [section,row,seat] of seats||[]){
+  const last=groups.at(-1)
+  if(last&&seat&&last.seats[0]&&section===last.section&&row===last.row)last.seats.push(seat)
+  else groups.push({section,row,seats:[seat]})
+ }
+ const summary=$('summary')
+ const heading=document.createElement('strong')
+ heading.textContent=title
+ const countLabel=document.createElement('span')
+ countLabel.textContent=count+(count===1?' ticket':' tickets')
+ heading.append(countLabel)
+ const seating=document.createElement('div')
+ seating.className='seating'
+ seating.textContent=groups.map(({section,row,seats})=>[
+  section&&'Section '+section,row&&'Row '+row,
+  seats[0]&&(seats.length>1?'Seats ':'Seat ')+seats.join(', ')
+ ].filter(Boolean).join(' · ')||'Unassigned').join('\n')||'Seating not included.'
+ summary.replaceChildren(heading,[venue,date,time,design===title?'':design].filter(Boolean).join(' · '),
+  greeting?'\n“'+greeting+'”':'',seating)
  prepareShare()
  $('options').showModal()
+ $('shareBody').scrollTop=0
 }
 $('close').onclick=()=>$('options').close()
 $('copy').onclick=async()=>{

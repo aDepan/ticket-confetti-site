@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+ <title>Ticket Confetti</title>
+ <g transform="rotate(-16 16 16)">
+  <path fill="#d44526" d="M5 6h22q3 0 3 3v4a3 3 0 0 0 0 6v4q0 3-3 3H5q-3 0-3-3v-4a3 3 0 0 0 0-6V9q0-3 3-3Z"/>
+  <path stroke="#fff5df" stroke-width="2.6" stroke-linecap="round" d="M13 10.5v11M7.5 16h11M9 12l8 8m-8 0 8-8"/>
+  <path stroke="#ffcf83" stroke-width="2" stroke-dasharray="3 2" d="M22.5 7v18"/>
+ </g>
+</svg>

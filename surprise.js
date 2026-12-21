@@ -1,24 +1,23 @@
-const occasions={Fika:'Fika together',Semla:'Semmeldagen',Dinner:'Dinner together','Valentine dinner':'Valentine’s dinner'}
-const invitationMessages={
- Fika:'Join us for coffee, something sweet and a good catch-up.',
- Semla:'Come celebrate Semmeldagen with coffee and plenty of whipped cream!',
- Dinner:'Join us for dinner and good conversation. We’d love to see you.',
- 'Valentine dinner':'Join us for a candlelit dinner to celebrate Valentine’s Day.'
-}
-const invitationMessageLimit=160
-
-function invitationCard(design,title,venue,date,time,message,heading='h1'){
- const escapeText=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
- const [paper,ink,,,accent]=themes[design]
- return `<div class="invitationCard" style="--card-paper:${paper};--card-ink:${ink};--card-accent:${accent}">
+const occasions = { Fika: 'Fika together', Semla: 'Semmeldagen', Dinner: 'Dinner together', 'Valentine dinner': 'Valentine’s dinner' };
+const invitationMessages = {
+    Fika: 'Join us for coffee, something sweet and a good catch-up.',
+    Semla: 'Come celebrate Semmeldagen with coffee and plenty of whipped cream!',
+    Dinner: 'Join us for dinner and good conversation. We’d love to see you.',
+    'Valentine dinner': 'Join us for a candlelit dinner to celebrate Valentine’s Day.'
+};
+const invitationMessageLimit = 160;
+function invitationCard(design, title, venue, date, time, message, heading = 'h1') {
+    const escapeText = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    const [paper, ink, , , accent] = themes[design];
+    return `<div class="invitationCard" style="--card-paper:${paper};--card-ink:${ink};--card-accent:${accent}">
  ${occasionArt(design)}
  <small class="cardKicker">You’re invited</small>
- <${heading} class="cardTitle" tabindex="-1">${escapeText(title||occasions[design])}</${heading}>
- <p class="cardMessage">${escapeText(message||invitationMessages[design])}</p>
- ${date||time||venue?`<div class="cardDetails">${date||time?`<strong>${escapeText([date,time].filter(Boolean).join(' · '))}</strong>`:''}${venue?`<span>${escapeText(venue)}</span>`:''}</div>`:''}
- </div>`
+ <${heading} class="cardTitle" tabindex="-1">${escapeText(title || occasions[design])}</${heading}>
+ <p class="cardMessage">${escapeText(message || invitationMessages[design])}</p>
+ ${date || time || venue ? `<div class="cardDetails">${date || time ? `<strong>${escapeText([date, time].filter(Boolean).join(' · '))}</strong>` : ''}${venue ? `<span>${escapeText(venue)}</span>` : ''}</div>` : ''}
+ </div>`;
 }
-const invitationCardStyles=`
+const invitationCardStyles = `
 .invitationCard{background:var(--card-paper);color:var(--card-ink);padding:clamp(24px,6%,48px);border:1px solid var(--card-accent);border-radius:8px;outline:1px solid var(--card-accent);outline-offset:-9px;box-shadow:0 12px 30px #0003;text-align:center;overflow-wrap:anywhere}
 .invitationCard .occasionArt{display:block;width:min(56%,200px);margin:0 auto 16px;overflow:visible}
 .invitationCard .cardKicker{color:inherit;text-transform:uppercase;letter-spacing:.18em;font:700 11px/1.3 system-ui;letter-spacing:.18em}
@@ -28,10 +27,9 @@ const invitationCardStyles=`
 .invitationCard .cardDetails>*{display:block}
 .invitationCard .cardDetails span+span,.invitationCard .cardDetails strong+span{margin-top:4px}
 @media print{.invitationCard{box-shadow:none;break-inside:avoid;max-width:150mm;margin-inline:auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
-`
-
-function occasionArt(name){
- const cup=`<g stroke="#ffe7bc" fill="none" stroke-width="4" stroke-linecap="round">
+`;
+function occasionArt(name) {
+    const cup = `<g stroke="#ffe7bc" fill="none" stroke-width="4" stroke-linecap="round">
  <path class="steam" d="M96 60Q78 48 94 35T93 10M127 56Q110 41 125 29T126 5M155 60Q138 48 154 35T154 16"/>
  </g><ellipse cx="131" cy="147" rx="100" ry="15" fill="#edb274"/>
  <path d="M174 87Q226 69 214 101Q210 118 174 119" stroke="#fff4df" stroke-width="11" fill="none"/>
@@ -39,8 +37,8 @@ function occasionArt(name){
  <ellipse cx="124" cy="78" rx="66" ry="15" fill="#fbe1b9"/>
  <ellipse cx="124" cy="79" rx="57" ry="10" fill="#633521"/>
  <path d="M124 84Q91 75 110 75Q118 74 124 78Q130 74 138 75Q156 76 124 84" fill="#f7cf91"/>
- <path d="M83 106Q124 120 166 106" stroke="#c96045" stroke-width="5" fill="none"/>`
- const bun=`<ellipse cx="130" cy="150" rx="99" ry="13" fill="#a9c5e1"/>
+ <path d="M83 106Q124 120 166 106" stroke="#c96045" stroke-width="5" fill="none"/>`;
+    const bun = `<ellipse cx="130" cy="150" rx="99" ry="13" fill="#a9c5e1"/>
  <path d="M48 98H212Q210 150 130 147Q54 148 48 98" fill="#d88538"/>
  <ellipse cx="130" cy="99" rx="82" ry="16" fill="#f7bc68"/>
  <ellipse cx="130" cy="99" rx="50" ry="10" fill="#af6028"/>
@@ -49,220 +47,320 @@ function occasionArt(name){
  <path d="M60 83Q46 64 77 57L137 35L193 60Q213 75 193 84Q176 93 161 83Q138 97 120 83Q95 98 82 84Q69 89 60 83Z"/></g>
  <path d="M63 53Q124 -23 197 53Q182 61 130 68Z" fill="#e69a45"/>
  <path d="M76 45Q126 -9 184 45Q142 37 129 54Q103 39 76 45" fill="#fff6e3"/>
- ${Array.from({length:29},(_,i)=>`<circle class="sugar" cx="${45+i*29%173}" cy="${5+i*13%52}" r="${1+i%3}" fill="white" style="animation-delay:-${i*.19}s"/>`).join('')}`
- const dinner=`<ellipse cx="130" cy="147" rx="112" ry="13" fill="#e6ac7866"/>
+ ${Array.from({ length: 29 }, (_, i) => `<circle class="sugar" cx="${45 + i * 29 % 173}" cy="${5 + i * 13 % 52}" r="${1 + i % 3}" fill="white" style="animation-delay:-${i * .19}s"/>`).join('')}`;
+    const dinner = `<ellipse cx="130" cy="147" rx="112" ry="13" fill="#e6ac7866"/>
  <path d="M122 143V77H138V143M110 143H150" stroke="#fada98" stroke-width="5" fill="#ffe1ad"/>
  <path class="flame" fill="#ffbf55" d="M130 72Q109 64 131 35Q152 62 130 72Z"/>
- ${[0,1].map(i=>`<g transform="translate(${i?199:61} 87) rotate(${i?-13:13})">
+ ${[0, 1].map(i => `<g transform="translate(${i ? 199 : 61} 87) rotate(${i ? -13 : 13})">
  <path d="M-25 -44H25Q36 7 0 7Q-36 7 -25 -44M0 7V53M-19 53H19" stroke="#ffe7b5" stroke-width="4" fill="none"/>
  <path d="M-22 -20H22Q20 3 0 3Q-20 3 -22 -20" fill="#f26978"/>
  </g>`).join('')}
- <path fill="#ff8f9e" d="M130 26Q103 9 119 4Q127 2 130 10Q133 2 141 4Q157 9 130 26"/>`
- return `<svg class="occasionArt" viewBox="0 0 260 170" aria-hidden="true">${name==='Fika'?cup:name==='Semla'?bun:dinner}</svg>`
+ <path fill="#ff8f9e" d="M130 26Q103 9 119 4Q127 2 130 10Q133 2 141 4Q157 9 130 26"/>`;
+    return `<svg class="occasionArt" viewBox="0 0 260 170" aria-hidden="true">${name === 'Fika' ? cup : name === 'Semla' ? bun : dinner}</svg>`;
 }
 const themes = {
- Fika:['#264e47','#fff2cc','#d58762','#ddbd7a','#92b69d'],
- Semla:['#263e67','#fff4d8','#ffba62','#d18943','#accee1'],
- Dinner:['#122f38','#ffe4aa','#d28e4a','#be4e54','#4e9692'],
- 'Valentine dinner':['#70122e','#fff1d2','#fa566e','#ffbaab','#d79d61'],
- Theatre:['#5b0d24','#ffe4b2','#c13047','#92152e','#e7b767'],
- Mello:['#27104d','#fff3b7','#ff4297','#39e4fa','#aa66ff'],
- Valentine:['#fff0e3','#69102e','#ca2046','#f88d9b','#bc7832'],
- Dune:['#301c1b','#ffe3ae','#ffb43b','#e57636','#ad4023'],
- Avengers:['#0c1932','#fff3d5','#e62446','#ffcc44','#2682df'],
- Aurora:['#082d38','#cefff0','#4fffc3','#5dd4e4','#9484ff'],
- Party:['#fff0cf','#652051','#f86289','#ffa138','#8181ff'],
- Disco:['#2c174e','#ffd6ea','#ff644c','#f6ae33','#e252a9'],
- Riviera:['#fff1c7','#123d85','#ff734d','#4db6a2','#2078bf'],
- Velvet:['#511928','#ffedc8','#ac5264','#cc9960','#702337']
-}
-
+    Fika: ['#264e47', '#fff2cc', '#d58762', '#ddbd7a', '#92b69d'],
+    Semla: ['#263e67', '#fff4d8', '#ffba62', '#d18943', '#accee1'],
+    Dinner: ['#122f38', '#ffe4aa', '#d28e4a', '#be4e54', '#4e9692'],
+    'Valentine dinner': ['#70122e', '#fff1d2', '#fa566e', '#ffbaab', '#d79d61'],
+    Theatre: ['#5b0d24', '#ffe4b2', '#c13047', '#92152e', '#e7b767'],
+    Mello: ['#27104d', '#fff3b7', '#ff4297', '#39e4fa', '#aa66ff'],
+    Valentine: ['#fff0e3', '#69102e', '#ca2046', '#f88d9b', '#bc7832'],
+    Dune: ['#301c1b', '#ffe3ae', '#ffb43b', '#e57636', '#ad4023'],
+    Avengers: ['#0c1932', '#fff3d5', '#e62446', '#ffcc44', '#2682df'],
+    Aurora: ['#082d38', '#cefff0', '#4fffc3', '#5dd4e4', '#9484ff'],
+    Party: ['#fff0cf', '#652051', '#f86289', '#ffa138', '#8181ff'],
+    Disco: ['#2c174e', '#ffd6ea', '#ff644c', '#f6ae33', '#e252a9'],
+    Riviera: ['#fff1c7', '#123d85', '#ff734d', '#4db6a2', '#2078bf'],
+    Velvet: ['#511928', '#ffedc8', '#ac5264', '#cc9960', '#702337']
+};
 // Shared by the editor, printable PDF and self-contained recipient page.
-function paintTicket(c,design,palette,guest,details,ticket={}){
- const {section,row,seat}=ticket
- const read=key=>details[key]||''
- const [bg,ink,...colors]=palette
- c.clearRect(0,0,c.canvas.width,c.canvas.height)
- c.save()
- c.scale(c.canvas.width/900,c.canvas.height/384)
- c.beginPath()
- c.roundRect(0,0,900,384,13)
- for(const y of [0,384]){c.moveTo(723,y);c.arc(705,y,18,0,Math.PI*2)}
- c.clip('evenodd')
- c.fillStyle=bg;c.fillRect(0,0,900,384)
- c.fillStyle=ink;c.fillRect(705,0,195,384)
- function line(text,x,y,size,max,color=ink,font='bold',family='Arial'){
-  c.fillStyle=color
-  c.font=font+' '+size+'px '+family
-  c.fillText(text,x,y,max)
- }
- c.save()
- c.beginPath();c.rect(0,0,705,384);c.clip()
- if(design==='Mello'){
-  // A fan of stage lights behind a standing microphone.
-  for(let i=0;i<9;i++){
-   c.fillStyle=colors[i%3];c.globalAlpha=.48
-   c.beginPath();c.moveTo(615,196);c.lineTo(500+i*28,0);c.lineTo(513+i*28,0);c.fill()
-  }
-  c.globalAlpha=1
-  c.save();c.translate(607,92);c.rotate(.35)
-  c.lineWidth=7;c.strokeStyle=ink
-  c.beginPath();c.moveTo(-37,0);c.arc(0,0,37,Math.PI,0,true)
-  c.moveTo(0,37);c.lineTo(0,107);c.stroke()
-  c.fillStyle=ink;c.beginPath();c.roundRect(-26,-55,52,80,26);c.fill()
-  c.fillStyle=bg
-  for(let y=-36;y<=0;y+=12)for(const x of [-26,11])c.fillRect(x,y,15,5)
-  c.restore()
-  for(const [x,y,r] of [[510,93,26],[539,159,36],[659,116,29],[678,58,18]])line('✦',x,y,r,r)
- }else if(design==='Valentine'){
-  // Two overlapping paper hearts and a stitched border.
-  const heart=new Path2D('M0 70 C-18 50 -75 15 -75 -21 C-75 -65 -22 -74 0 -39 C22 -74 75 -65 75 -21 C75 15 18 50 0 70Z')
-  for(const [x,y,angle,scale,fill] of [[570,83,-.28,.8,colors[1]],[621,102,.24,.84,colors[0]]]){
-   c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale)
-   c.fillStyle=fill;c.fill(heart)
-   c.scale(.86,.86);c.strokeStyle=bg;c.lineWidth=2;c.setLineDash([5,4]);c.stroke(heart)
-   c.restore()
-  }
-  for(const [x,y,size] of [[509,151,23],[657,45,21],[542,172,12],[607,28,12]])line('✦',x,y,size,size,colors[2])
- }else if(design==='Theatre'){
-  c.fillStyle='#28081d';c.fillRect(512,0,193,184)
-  for(const x of [512,705]){
-   c.save();c.translate(x,0);if(x===705)c.scale(-1,1)
-   c.fillStyle=colors[0];c.fill(new Path2D('M0 0H98Q85 69 29 107L51 184H0Z'))
-   c.fillStyle=colors[1];c.fill(new Path2D('M10 0H56Q46 60 17 106L28 184H9Z'))
-   c.fillStyle=colors[2];c.fillRect(0,104,33,6)
-   c.restore()
-  }
-  line('✦',587,128,56,55)
-  c.fillStyle=colors[2];c.fillRect(512,180,193,4)
- }else if(design==='Dune'){
-  c.fillStyle=colors[0];c.beginPath();c.arc(611,82,60,0,Math.PI*2);c.fill()
-  c.strokeStyle=ink;c.lineWidth=1.5
-  c.beginPath();c.arc(611,82,69,0,Math.PI*2);c.stroke()
-  c.fillStyle=ink;c.beginPath();c.arc(533,43,9,0,Math.PI*2);c.fill()
-  for(const [fill,path] of [
-   [colors[1],'M495 150 Q550 149 686 76 L710 93 V188 H495Z'],
-   [colors[2],'M498 110 Q585 112 710 172 V190 H498Z'],
-   [bg,'M493 143 Q570 205 710 127 V197 H493Z']]){
-   c.fillStyle=fill;c.fill(new Path2D(path))
-  }
-  c.beginPath();c.ellipse(613,80,104,17,-.37,0,Math.PI*2);c.stroke()
- }else if(design==='Avengers'){
-  // Original comic-book burst, halftone and bolt.
-  for(let i=0;i<16;i++){
-   c.fillStyle=colors[0];c.beginPath();c.moveTo(607,87)
-   for(const a of [i*.393,i*.393+.14])c.lineTo(607+106*Math.cos(a),87+106*Math.sin(a))
-   c.fill()
-  }
-  c.fillStyle=ink
-  for(let x=510;x<703;x+=10)for(let y=8;y<184;y+=10){
-   const r=Math.hypot(x-607,y-87)
-   if(r<100){c.beginPath();c.arc(x,y,2.7-r*.022,0,7);c.fill()}
-  }
-  const bolt=new Path2D('M613 16 L660 16 621 72 660 72 557 179 586 102 552 102Z')
-  c.lineWidth=12;c.strokeStyle=bg;c.stroke(bolt);c.fillStyle=colors[1];c.fill(bolt)
- }else if(design==='Aurora'){
-
-  for(let i=0;i<70;i++){
-   c.strokeStyle=colors[Math.floor(i/24)]
-   c.globalAlpha=.35
-   c.beginPath();c.moveTo(500+i*3,0);c.lineTo(545+i*3,90+38*Math.sin(i/9)+i);c.stroke()
-  }
-  c.globalAlpha=1
-  for(const [x,y] of [[554,129],[642,48],[580,65],[662,198]])line('✦',x,y,24,28)
- }else if(design==='Party'){
-  for(let i=0;i<12;i++){
-   c.fillStyle=colors[i%3];c.beginPath()
-   c.arc(603+76*Math.cos(i*1.83),80+70*Math.sin(i*1.83),10+i*1.3,0,Math.PI*2);c.fill()
-  }
- }else if(design==='Disco'){
-  for(let i=0;i<7;i++){
-   c.strokeStyle=colors[i%3];c.lineWidth=19
-   c.beginPath();c.arc(645,-30,39+i*19,0,Math.PI*2);c.stroke()
-  }
-  for(const [x,y,r] of [[455,56,22],[623,162,36],[548,191,14],[653,289,18]])line('✦',x,y,r*1.7,80)
- }else if(design==='Riviera'){
-  c.fillStyle=colors[0];c.beginPath();c.arc(621,88,56,0,7);c.fill()
-  for(let i=0;i<6;i++){
-   c.strokeStyle=colors[i%2+1];c.lineWidth=6;c.beginPath()
-   for(let x=529;x<730;x++)c.lineTo(x,125+12*i+10*Math.sin(x/16))
-   c.stroke()
-  }
- }else{
-  c.strokeStyle=colors[1];c.strokeRect(12,12,681,360)
-  for(let i=0;i<16;i++){c.beginPath();c.ellipse(606,98,65,21,i*Math.PI/16,0,7);c.stroke()}
- }
- c.restore()
- line(design==='Valentine'?'♥    W I T H   L O V E   •   1 4   F E B':'✦    A   G I F T   F O R   Y O U',38,49,15,350)
- const title=read('title')||'Your event'
- const parts=title.match(/^(.{10,25})\s(.+)$/)
- const rows=title.length>18?(parts?parts.slice(1):[title.slice(0,26),title.slice(26)].filter(Boolean)):[title]
- rows.forEach((s,i)=>line(s,35,rows.length===1?150:111+i*54,rows.length===1?72:52,456,ink,['Disco','Mello','Avengers'].includes(design)?'bold':'italic',['Mello','Avengers'].includes(design)?'Arial':'Georgia'))
- line([read('date'),read('time')].filter(Boolean).join('   /   '),38,217,25,596)
- line(read('venue'),38,250,22,615,ink,'normal')
- c.strokeStyle=ink;c.setLineDash([5,6]);c.beginPath();c.moveTo(38,274);c.lineTo(664,274);c.stroke()
- line(read('note'),38,317,25,620,ink,'italic','Georgia')
- line('KEEPSAKE ONLY    •    NOT VALID FOR ENTRY',38,355,13,610)
- const stub=[['SECTION',section],['ROW',row],['SEAT',seat]].filter(pair=>pair[1])
- if(!stub.length)stub.push(['GUEST',String(guest).padStart(2,'0')])
- stub.forEach(([key,v],i)=>{
-  const y=192+(i-(stub.length-1)/2)*104
-  c.textAlign='center';line(key,802,y-20,14,140,bg);line(v,802,y+26,42,158,bg)
- })
- c.restore()
+function paintTicket(c, design, palette, guest, details, ticket = {}) {
+    const { section, row, seat } = ticket;
+    const read = (key) => details[key] || '';
+    const [bg, ink, ...colors] = palette;
+    c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+    c.save();
+    c.scale(c.canvas.width / 900, c.canvas.height / 384);
+    c.beginPath();
+    c.roundRect(0, 0, 900, 384, 13);
+    for (const y of [0, 384]) {
+        c.moveTo(723, y);
+        c.arc(705, y, 18, 0, Math.PI * 2);
+    }
+    c.clip('evenodd');
+    c.fillStyle = bg;
+    c.fillRect(0, 0, 900, 384);
+    c.fillStyle = ink;
+    c.fillRect(705, 0, 195, 384);
+    function line(text, x, y, size, max, color = ink, font = 'bold', family = 'Arial') {
+        c.fillStyle = color;
+        c.font = font + ' ' + size + 'px ' + family;
+        c.fillText(text, x, y, max);
+    }
+    c.save();
+    c.beginPath();
+    c.rect(0, 0, 705, 384);
+    c.clip();
+    if (design === 'Mello') {
+        // A fan of stage lights behind a standing microphone.
+        for (let i = 0; i < 9; i++) {
+            c.fillStyle = colors[i % 3];
+            c.globalAlpha = .48;
+            c.beginPath();
+            c.moveTo(615, 196);
+            c.lineTo(500 + i * 28, 0);
+            c.lineTo(513 + i * 28, 0);
+            c.fill();
+        }
+        c.globalAlpha = 1;
+        c.save();
+        c.translate(607, 92);
+        c.rotate(.35);
+        c.lineWidth = 7;
+        c.strokeStyle = ink;
+        c.beginPath();
+        c.moveTo(-37, 0);
+        c.arc(0, 0, 37, Math.PI, 0, true);
+        c.moveTo(0, 37);
+        c.lineTo(0, 107);
+        c.stroke();
+        c.fillStyle = ink;
+        c.beginPath();
+        c.roundRect(-26, -55, 52, 80, 26);
+        c.fill();
+        c.fillStyle = bg;
+        for (let y = -36; y <= 0; y += 12)
+            for (const x of [-26, 11])
+                c.fillRect(x, y, 15, 5);
+        c.restore();
+        for (const [x, y, r] of [[510, 93, 26], [539, 159, 36], [659, 116, 29], [678, 58, 18]])
+            line('✦', x, y, r, r);
+    }
+    else if (design === 'Valentine') {
+        // Two overlapping paper hearts and a stitched border.
+        const heart = new Path2D('M0 70 C-18 50 -75 15 -75 -21 C-75 -65 -22 -74 0 -39 C22 -74 75 -65 75 -21 C75 15 18 50 0 70Z');
+        for (const [x, y, angle, scale, fill] of [[570, 83, -.28, .8, colors[1]], [621, 102, .24, .84, colors[0]]]) {
+            c.save();
+            c.translate(x, y);
+            c.rotate(angle);
+            c.scale(scale, scale);
+            c.fillStyle = fill;
+            c.fill(heart);
+            c.scale(.86, .86);
+            c.strokeStyle = bg;
+            c.lineWidth = 2;
+            c.setLineDash([5, 4]);
+            c.stroke(heart);
+            c.restore();
+        }
+        for (const [x, y, size] of [[509, 151, 23], [657, 45, 21], [542, 172, 12], [607, 28, 12]])
+            line('✦', x, y, size, size, colors[2]);
+    }
+    else if (design === 'Theatre') {
+        c.fillStyle = '#28081d';
+        c.fillRect(512, 0, 193, 184);
+        for (const x of [512, 705]) {
+            c.save();
+            c.translate(x, 0);
+            if (x === 705)
+                c.scale(-1, 1);
+            c.fillStyle = colors[0];
+            c.fill(new Path2D('M0 0H98Q85 69 29 107L51 184H0Z'));
+            c.fillStyle = colors[1];
+            c.fill(new Path2D('M10 0H56Q46 60 17 106L28 184H9Z'));
+            c.fillStyle = colors[2];
+            c.fillRect(0, 104, 33, 6);
+            c.restore();
+        }
+        line('✦', 587, 128, 56, 55);
+        c.fillStyle = colors[2];
+        c.fillRect(512, 180, 193, 4);
+    }
+    else if (design === 'Dune') {
+        c.fillStyle = colors[0];
+        c.beginPath();
+        c.arc(611, 82, 60, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = ink;
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.arc(611, 82, 69, 0, Math.PI * 2);
+        c.stroke();
+        c.fillStyle = ink;
+        c.beginPath();
+        c.arc(533, 43, 9, 0, Math.PI * 2);
+        c.fill();
+        for (const [fill, path] of [
+            [colors[1], 'M495 150 Q550 149 686 76 L710 93 V188 H495Z'],
+            [colors[2], 'M498 110 Q585 112 710 172 V190 H498Z'],
+            [bg, 'M493 143 Q570 205 710 127 V197 H493Z']
+        ]) {
+            c.fillStyle = fill;
+            c.fill(new Path2D(path));
+        }
+        c.beginPath();
+        c.ellipse(613, 80, 104, 17, -.37, 0, Math.PI * 2);
+        c.stroke();
+    }
+    else if (design === 'Avengers') {
+        // Original comic-book burst, halftone and bolt.
+        for (let i = 0; i < 16; i++) {
+            c.fillStyle = colors[0];
+            c.beginPath();
+            c.moveTo(607, 87);
+            for (const a of [i * .393, i * .393 + .14])
+                c.lineTo(607 + 106 * Math.cos(a), 87 + 106 * Math.sin(a));
+            c.fill();
+        }
+        c.fillStyle = ink;
+        for (let x = 510; x < 703; x += 10)
+            for (let y = 8; y < 184; y += 10) {
+                const r = Math.hypot(x - 607, y - 87);
+                if (r < 100) {
+                    c.beginPath();
+                    c.arc(x, y, 2.7 - r * .022, 0, 7);
+                    c.fill();
+                }
+            }
+        const bolt = new Path2D('M613 16 L660 16 621 72 660 72 557 179 586 102 552 102Z');
+        c.lineWidth = 12;
+        c.strokeStyle = bg;
+        c.stroke(bolt);
+        c.fillStyle = colors[1];
+        c.fill(bolt);
+    }
+    else if (design === 'Aurora') {
+        for (let i = 0; i < 70; i++) {
+            c.strokeStyle = colors[Math.floor(i / 24)];
+            c.globalAlpha = .35;
+            c.beginPath();
+            c.moveTo(500 + i * 3, 0);
+            c.lineTo(545 + i * 3, 90 + 38 * Math.sin(i / 9) + i);
+            c.stroke();
+        }
+        c.globalAlpha = 1;
+        for (const [x, y] of [[554, 129], [642, 48], [580, 65], [662, 198]])
+            line('✦', x, y, 24, 28);
+    }
+    else if (design === 'Party') {
+        for (let i = 0; i < 12; i++) {
+            c.fillStyle = colors[i % 3];
+            c.beginPath();
+            c.arc(603 + 76 * Math.cos(i * 1.83), 80 + 70 * Math.sin(i * 1.83), 10 + i * 1.3, 0, Math.PI * 2);
+            c.fill();
+        }
+    }
+    else if (design === 'Disco') {
+        for (let i = 0; i < 7; i++) {
+            c.strokeStyle = colors[i % 3];
+            c.lineWidth = 19;
+            c.beginPath();
+            c.arc(645, -30, 39 + i * 19, 0, Math.PI * 2);
+            c.stroke();
+        }
+        for (const [x, y, r] of [[455, 56, 22], [623, 162, 36], [548, 191, 14], [653, 289, 18]])
+            line('✦', x, y, r * 1.7, 80);
+    }
+    else if (design === 'Riviera') {
+        c.fillStyle = colors[0];
+        c.beginPath();
+        c.arc(621, 88, 56, 0, 7);
+        c.fill();
+        for (let i = 0; i < 6; i++) {
+            c.strokeStyle = colors[i % 2 + 1];
+            c.lineWidth = 6;
+            c.beginPath();
+            for (let x = 529; x < 730; x++)
+                c.lineTo(x, 125 + 12 * i + 10 * Math.sin(x / 16));
+            c.stroke();
+        }
+    }
+    else {
+        c.strokeStyle = colors[1];
+        c.strokeRect(12, 12, 681, 360);
+        for (let i = 0; i < 16; i++) {
+            c.beginPath();
+            c.ellipse(606, 98, 65, 21, i * Math.PI / 16, 0, 7);
+            c.stroke();
+        }
+    }
+    c.restore();
+    line(design === 'Valentine' ? '♥    W I T H   L O V E   •   1 4   F E B' : '✦    A   G I F T   F O R   Y O U', 38, 49, 15, 350);
+    const title = read('title') || 'Your event';
+    const parts = title.match(/^(.{10,25})\s(.+)$/);
+    const rows = title.length > 18 ? (parts ? parts.slice(1) : [title.slice(0, 26), title.slice(26)].filter(Boolean)) : [title];
+    rows.forEach((s, i) => line(s, 35, rows.length === 1 ? 150 : 111 + i * 54, rows.length === 1 ? 72 : 52, 456, ink, ['Disco', 'Mello', 'Avengers'].includes(design) ? 'bold' : 'italic', ['Mello', 'Avengers'].includes(design) ? 'Arial' : 'Georgia'));
+    line([read('date'), read('time')].filter(Boolean).join('   /   '), 38, 217, 25, 596);
+    line(read('venue'), 38, 250, 22, 615, ink, 'normal');
+    c.strokeStyle = ink;
+    c.setLineDash([5, 6]);
+    c.beginPath();
+    c.moveTo(38, 274);
+    c.lineTo(664, 274);
+    c.stroke();
+    line(read('note'), 38, 317, 25, 620, ink, 'italic', 'Georgia');
+    line('KEEPSAKE ONLY    •    NOT VALID FOR ENTRY', 38, 355, 13, 610);
+    const stub = [['SECTION', section], ['ROW', row], ['SEAT', seat]].filter(pair => pair[1]);
+    if (!stub.length)
+        stub.push(['GUEST', String(guest).padStart(2, '0')]);
+    stub.forEach(([key, v], i) => {
+        const y = 192 + (i - (stub.length - 1) / 2) * 104;
+        c.textAlign = 'center';
+        line(key, 802, y - 20, 14, 140, bg);
+        line(v, 802, y + 26, 42, 158, bg);
+    });
+    c.restore();
 }
-
-function suggestedGreeting(design){
- return {
-  Fika:'Coffee and a little time together?',Semla:'Save room for a semla!',Dinner:'Come to dinner?','Valentine dinner':'A table for two, just us.',Theatre:'The curtain is about to rise…',
-  Mello:'Ready for Mello?',Valentine:'For you, my love.',Dune:'Something stirs beneath the sand.',
-  Avengers:'Ready for your next mission?',Aurora:'Meet me under the stars.',
-  Party:'Let’s celebrate together!',Disco:'Save me a dance?',Riviera:'A little sunshine for you.',
-  Velvet:'An evening just for you.'
- }[design]
+function suggestedGreeting(design) {
+    return {
+        Fika: 'Coffee and a little time together?', Semla: 'Save room for a semla!', Dinner: 'Come to dinner?', 'Valentine dinner': 'A table for two, just us.', Theatre: 'The curtain is about to rise…',
+        Mello: 'Ready for Mello?', Valentine: 'For you, my love.', Dune: 'Something stirs beneath the sand.',
+        Avengers: 'Ready for your next mission?', Aurora: 'Meet me under the stars.',
+        Party: 'Let’s celebrate together!', Disco: 'Save me a dance?', Riviera: 'A little sunshine for you.',
+        Velvet: 'An evening just for you.'
+    }[design];
 }
-
 // The exported card is self-contained. Only explicitly selected fields cross this boundary.
-function surprisePage([design,count,title,venue,date,time,greeting="",extra],swedish=false){
- const invite=Object.hasOwn(occasions,design)
- const theatre=design==='Theatre'
- const motif=design==='Valentine dinner'?'Valentine':['Theatre','Mello','Valentine','Dune','Avengers'].includes(design)?design:'classic'
- const palette={
-  Fika:['#102f28','#426950','#bb583b','#e6ac63','#ffedba'],
-  Semla:['#162947','#3d6991','#ae652d','#ffbf67','#fff2d6'],
-  Dinner:['#091b29','#365556','#b53e4a','#d19855','#ffe9b7'],
-  'Valentine dinner':['#420c24','#992043','#ee5777','#ffb29f','#ffebc5'],
-  Theatre:['#240413','#7d1b32','#c32342','#dcad52','#ffe1a1'],
-  Mello:['#180946','#6828aa','#ff3991','#45d9ff','#fff1a6'],
-  Valentine:['#420c24','#992043','#ee5777','#ffb29f','#ffebc5'],
-  Dune:['#291315','#9c4920','#c65729','#efac62','#ffeab7'],
-  Avengers:['#091631','#14488a','#cc1a3b','#458cdd','#ffda52'],
-  Aurora:['#062732','#124e65','#908afa','#37d4c2','#c0ffe8'],
-  Party:['#3c154f','#9a326d','#ff5588','#fcb33e','#fff4ba'],
-  Disco:['#170e37','#672281','#fb4a98','#ff965c','#ffe89d'],
-  Riviera:['#062747','#155675','#00acb4','#ffc677','#fff2c3'],
-  Velvet:['#200c1c','#65193d','#bf3860','#d5885a','#ffe2a1']
- }[design]
- const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
- const t=(sv,en)=>swedish?sv:en
- const text=t('En överraskning','A surprise')
- const love=motif==='Valentine'
- // Only public fields enter the card. Preserve readable text for small screens and screen readers.
- const details=escape(JSON.stringify({title,venue,date,time,seating:invite?undefined:extra}))
- const whenWhere=escape([date,time,venue].filter(Boolean).join(' • '))
- const width=count>4?1350:2250
- const tickets=invite?'':Array.from({length:count},(_,i)=>`<article><canvas width="${width}" height="${width*384/900}" role="img" aria-label="${t('Gäst','Guest')} ${i+1} · ${t('Ej giltig för entré','Not valid for entry')}"></canvas></article>`).join('')
- const delivery={Dune:desertDelivery,Mello:stageDelivery,Valentine:stageDelivery}[motif]
-
- const heading=escape(greeting.trim()||(swedish?({
-  Dune:'Något rör sig under sanden.',Mello:'Är du redo för Mello?',Valentine:'Till dig, mitt hjärta.'
- }[design]||'Psst… det här är till dig!'):suggestedGreeting(design)))
- const intro={
-  Dune:['☀',t('ÖKNENS POST','DESERT DELIVERY'),t('Kalla på masken','Call the worm')],
-  Mello:['♫',t('DIREKT FRÅN SCENEN','LIVE ON STAGE'),t('Starta showen','Start the show')],
-  Valentine:['♥',t('14 FEBRUARI','14 FEBRUARY'),t('Följ hjärtat','Follow my heart')]
- }[motif]
- return `<!doctype html><html lang="${t('sv','en')}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${text}</title>
+function surprisePage([design, count, title, venue, date, time, greeting = "", extra], swedish = false) {
+    const invite = Object.hasOwn(occasions, design);
+    const theatre = design === 'Theatre';
+    const motif = design === 'Valentine dinner' ? 'Valentine' : ['Theatre', 'Mello', 'Valentine', 'Dune', 'Avengers'].includes(design) ? design : 'classic';
+    const palette = {
+        Fika: ['#102f28', '#426950', '#bb583b', '#e6ac63', '#ffedba'],
+        Semla: ['#162947', '#3d6991', '#ae652d', '#ffbf67', '#fff2d6'],
+        Dinner: ['#091b29', '#365556', '#b53e4a', '#d19855', '#ffe9b7'],
+        'Valentine dinner': ['#420c24', '#992043', '#ee5777', '#ffb29f', '#ffebc5'],
+        Theatre: ['#240413', '#7d1b32', '#c32342', '#dcad52', '#ffe1a1'],
+        Mello: ['#180946', '#6828aa', '#ff3991', '#45d9ff', '#fff1a6'],
+        Valentine: ['#420c24', '#992043', '#ee5777', '#ffb29f', '#ffebc5'],
+        Dune: ['#291315', '#9c4920', '#c65729', '#efac62', '#ffeab7'],
+        Avengers: ['#091631', '#14488a', '#cc1a3b', '#458cdd', '#ffda52'],
+        Aurora: ['#062732', '#124e65', '#908afa', '#37d4c2', '#c0ffe8'],
+        Party: ['#3c154f', '#9a326d', '#ff5588', '#fcb33e', '#fff4ba'],
+        Disco: ['#170e37', '#672281', '#fb4a98', '#ff965c', '#ffe89d'],
+        Riviera: ['#062747', '#155675', '#00acb4', '#ffc677', '#fff2c3'],
+        Velvet: ['#200c1c', '#65193d', '#bf3860', '#d5885a', '#ffe2a1']
+    }[design];
+    const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    const t = (sv, en) => swedish ? sv : en;
+    const text = t('En överraskning', 'A surprise');
+    const love = motif === 'Valentine';
+    // Only public fields enter the card. Preserve readable text for small screens and screen readers.
+    const details = escape(JSON.stringify({ title, venue, date, time, seating: invite ? undefined : extra }));
+    const whenWhere = escape([date, time, venue].filter(Boolean).join(' • '));
+    const width = count > 4 ? 1350 : 2250;
+    const tickets = invite ? '' : Array.from({ length: count }, (_, i) => `<article><canvas width="${width}" height="${width * 384 / 900}" role="img" aria-label="${t('Gäst', 'Guest')} ${i + 1} · ${t('Ej giltig för entré', 'Not valid for entry')}"></canvas></article>`).join('');
+    const delivery = { Dune: desertDelivery, Mello: stageDelivery, Valentine: stageDelivery }[motif];
+    const heading = escape(greeting.trim() || (swedish ? ({
+        Dune: 'Något rör sig under sanden.', Mello: 'Är du redo för Mello?', Valentine: 'Till dig, mitt hjärta.'
+    }[design] || 'Psst… det här är till dig!') : suggestedGreeting(design)));
+    const intro = {
+        Dune: ['☀', t('ÖKNENS POST', 'DESERT DELIVERY'), t('Kalla på masken', 'Call the worm')],
+        Mello: ['♫', t('DIREKT FRÅN SCENEN', 'LIVE ON STAGE'), t('Starta showen', 'Start the show')],
+        Valentine: ['♥', t('14 FEBRUARI', '14 FEBRUARY'), t('Följ hjärtat', 'Follow my heart')]
+    }[motif];
+    return `<!doctype html><html lang="${t('sv', 'en')}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${text}</title>
 <style>
 :root{--night:${palette[0]};--glow:${palette[1]};--rose:${palette[2]};--peach:${palette[3]};--gold:${palette[4]}}
 *{box-sizing:border-box}body{margin:0;color:white;background:var(--night);font:16px system-ui,sans-serif;text-align:center}
@@ -397,277 +495,315 @@ body.Valentine:before{background:radial-gradient(ellipse at 50% 40%,#ae3155,tran
 .Theatre #cover small{letter-spacing:.35em}
 .Theatre .mail{display:none}
 @media(prefers-reduced-motion:reduce){.Theatre #cover:before,.Theatre #cover:after{transition:none}}
-${invite?invitationCardStyles:''}
-</style><body data-theme="${design}" class="${motif}${delivery?' special':''}"><div id="sky" aria-hidden="true"></div>
-<button id="sound" aria-pressed="true">♫ ${t('Ljud','Sound')} <span>●</span></button>
-<main><div id="cover">${delivery?'<div id="breach" hidden aria-hidden="true"></div>':`<small>✦ &nbsp; ${theatre?'THEATRE & BALLET':invite?'YOU’RE INVITED':t('HEMLIG POST','SPECIAL DELIVERY')} &nbsp; ✦</small>
+${invite ? invitationCardStyles : ''}
+</style><body data-theme="${design}" class="${motif}${delivery ? ' special' : ''}"><div id="sky" aria-hidden="true"></div>
+<button id="sound" aria-pressed="true">♫ ${t('Ljud', 'Sound')} <span>●</span></button>
+<main><div id="cover">${delivery ? '<div id="breach" hidden aria-hidden="true"></div>' : `<small>✦ &nbsp; ${theatre ? 'THEATRE & BALLET' : invite ? 'YOU’RE INVITED' : t('HEMLIG POST', 'SPECIAL DELIVERY')} &nbsp; ✦</small>
 <h1>${heading}</h1>
 `}
-<button id="open">${delivery?`<span id="summon"><span class="beacon" aria-hidden="true">${intro[0]}</span><small>${intro[1]}</small><strong>${heading}</strong><span class="hint">${intro[2]}</span></span>`:''}<span class="mail" aria-hidden="true"><span class="paper">✦</span><span class="front"></span><span class="lid"></span><span class="seal">${({Mello:"♫",Dune:"☀",Avengers:"ϟ"})[motif]||"♥"}</span></span>${delivery?'':`<span class="hint">${theatre?'Raise the curtain':t('Öppna kuvertet','Open the envelope')}</span>`}</button></div>
+<button id="open">${delivery ? `<span id="summon"><span class="beacon" aria-hidden="true">${intro[0]}</span><small>${intro[1]}</small><strong>${heading}</strong><span class="hint">${intro[2]}</span></span>` : ''}<span class="mail" aria-hidden="true"><span class="paper">✦</span><span class="front"></span><span class="lid"></span><span class="seal">${({ Mello: "♫", Dune: "☀", Avengers: "ϟ" })[motif] || "♥"}</span></span>${delivery ? '' : `<span class="hint">${theatre ? 'Raise the curtain' : t('Öppna kuvertet', 'Open the envelope')}</span>`}</button></div>
 <div id="number" hidden></div>
-<div id="result" hidden>${invite?invitationCard(design,title,venue,date,time,extra):`<small>✦ &nbsp; ${love?t('GLAD ALLA HJÄRTANS DAG','HAPPY VALENTINE’S DAY'):t('ÖVERRASKNING!','SURPRISE!')} &nbsp; ✦</small>
-<h1 tabindex="-1">${love?escape(title):t('Vi ska på Mello!','You’re going to '+escape(title)+'!')}</h1>
-<p>${love?t('Min favoritplats är bredvid dig.','My favourite seat is next to you.'):t('Du och jag, mamma och dotter. Vi sjunger med så högt vi kan!','Your gift tickets are here.')}</p>
-${whenWhere?`<p class="details">${whenWhere}</p>`:''}`}<div hidden id="eventData">${details}</div>
-${tickets}<button id="print">${t('Skriv ut eller spara som PDF','Print or save as PDF')}</button><button id="again">↻ &nbsp; ${t('Öppna igen','Open again')}</button></div></main>
-${typeof cardMusic!=='undefined'&&cardMusic[design]?'<div id="piano" hidden>'+cardMusic[design]+'</div>':''}
-<canvas id="confetti" aria-hidden="true"></canvas><script>(${animateSurprise.toString()})(${JSON.stringify(palette)},${delivery?delivery.toString():'null'},${paintTicket.toString()},${JSON.stringify(design)},${JSON.stringify(themes[design])})<\/script></body></html>`
+<div id="result" hidden>${invite ? invitationCard(design, title, venue, date, time, extra) : `<small>✦ &nbsp; ${love ? t('GLAD ALLA HJÄRTANS DAG', 'HAPPY VALENTINE’S DAY') : t('ÖVERRASKNING!', 'SURPRISE!')} &nbsp; ✦</small>
+<h1 tabindex="-1">${love ? escape(title) : t('Vi ska på Mello!', 'You’re going to ' + escape(title) + '!')}</h1>
+<p>${love ? t('Min favoritplats är bredvid dig.', 'My favourite seat is next to you.') : t('Du och jag, mamma och dotter. Vi sjunger med så högt vi kan!', 'Your gift tickets are here.')}</p>
+${whenWhere ? `<p class="details">${whenWhere}</p>` : ''}`}<div hidden id="eventData">${details}</div>
+${tickets}<button id="print">${t('Skriv ut eller spara som PDF', 'Print or save as PDF')}</button><button id="again">↻ &nbsp; ${t('Öppna igen', 'Open again')}</button></div></main>
+${typeof cardMusic !== 'undefined' && cardMusic[design] ? '<div id="piano" hidden>' + cardMusic[design] + '</div>' : ''}
+<canvas id="confetti" aria-hidden="true"></canvas><script>(${animateSurprise.toString()})(${JSON.stringify(palette)},${delivery ? delivery.toString() : 'null'},${paintTicket.toString()},${JSON.stringify(design)},${JSON.stringify(themes[design])})<\/script></body></html>`;
 }
-async function stageDelivery(get,wait,reduced,sound){
- const love=document.body.classList.contains('Valentine')
- const cover=get('cover'),scene=get('breach'),number=get('number')
- const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
- cover.classList.add('calling')
- if(!reduced){
-  number.hidden=false
-  for(const n of [3,2,1]){
-   number.textContent=n
-   await wait(800)
-  }
-  number.hidden=true
- }
- scene.innerHTML=love?
- `<svg viewBox="0 0 500 500"><defs><linearGradient id="silk" x2=".8" y2="1"><stop stop-color="#fff5c9"/><stop offset=".42" stop-color="#ff90a5"/><stop offset="1" stop-color="#d11a4d"/></linearGradient></defs>
+async function stageDelivery(get, wait, reduced, sound) {
+    const love = document.body.classList.contains('Valentine');
+    const cover = get('cover'), scene = get('breach'), number = get('number');
+    const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
+    cover.classList.add('calling');
+    if (!reduced) {
+        number.hidden = false;
+        for (const n of [3, 2, 1]) {
+            number.textContent = n;
+            await wait(800);
+        }
+        number.hidden = true;
+    }
+    scene.innerHTML = love ?
+        `<svg viewBox="0 0 500 500"><defs><linearGradient id="silk" x2=".8" y2="1"><stop stop-color="#fff5c9"/><stop offset=".42" stop-color="#ff90a5"/><stop offset="1" stop-color="#d11a4d"/></linearGradient></defs>
  <path class="bloom" d="M250 395 C208 352 67 275 72 170 C76 67 199 54 250 140 C301 54 424 67 428 170 C433 275 292 352 250 395" fill="url(#silk)" stroke="#ffedbd" stroke-width="3"/>
- ${repeat(54,i=>{
-  const a=i*Math.PI/27,x=250+192*Math.sin(a)**3,y=225-12*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))
-  return `<g transform="translate(${x} ${y}) rotate(${i*47})"><path class="petal" style="animation-delay:${i*12}ms" d="M0 16 Q-25 -5 0 -18 Q25 -5 0 16" fill="url(#silk)"/></g>`
- })}</svg>`:
- `<svg viewBox="0 0 500 500"><defs><linearGradient id="chrome" x2="1" y2=".3"><stop stop-color="#4fcdff"/><stop offset=".38" stop-color="#fff9cd"/><stop offset=".8" stop-color="#ff74c4"/><stop offset="1" stop-color="#9844ee"/></linearGradient></defs>
- ${repeat(7,i=>`<g transform="rotate(${(i-3)*18} 250 365)"><path class="beam" style="animation-delay:-${i*.23}s" d="M248 365 L182 -100 L318 -100 L252 365Z" fill="${['#ff42ab','#5deaff','#ffe084'][i%3]}" opacity=".35"/></g>`)}
+ ${repeat(54, i => {
+            const a = i * Math.PI / 27, x = 250 + 192 * Math.sin(a) ** 3, y = 225 - 12 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a));
+            return `<g transform="translate(${x} ${y}) rotate(${i * 47})"><path class="petal" style="animation-delay:${i * 12}ms" d="M0 16 Q-25 -5 0 -18 Q25 -5 0 16" fill="url(#silk)"/></g>`;
+        })}</svg>` :
+        `<svg viewBox="0 0 500 500"><defs><linearGradient id="chrome" x2="1" y2=".3"><stop stop-color="#4fcdff"/><stop offset=".38" stop-color="#fff9cd"/><stop offset=".8" stop-color="#ff74c4"/><stop offset="1" stop-color="#9844ee"/></linearGradient></defs>
+ ${repeat(7, i => `<g transform="rotate(${(i - 3) * 18} 250 365)"><path class="beam" style="animation-delay:-${i * .23}s" d="M248 365 L182 -100 L318 -100 L252 365Z" fill="${['#ff42ab', '#5deaff', '#ffe084'][i % 3]}" opacity=".35"/></g>`)}
  <ellipse cx="250" cy="391" rx="157" ry="22" fill="#21134f" stroke="#52faff" stroke-width="4"/>
  <g class="mic" fill="url(#chrome)"><path d="M162 187 V223 A88 88 0 0 0 338 223 V187 M250 311 V383 M196 383 H304" fill="none" stroke="url(#chrome)" stroke-width="16" stroke-linecap="round"/>
  <rect x="187" y="81" width="126" height="197" rx="63" stroke="#fff5c5" stroke-width="3"/>
- ${repeat(6,i=>`<rect x="202" y="${127+19*i}" width="96" height="9" rx="5" fill="#321354"/>`)}</g>
- ${repeat(16,i=>`<rect class="meter" x="${42+i*19+(i>7?112:0)}" y="323" width="10" height="47" rx="5" fill="${i%2?'#ff88d2':'#4de7ff'}" style="animation-delay:-${i*.17}s"/>`)}</svg>`
- scene.hidden=false
- await wait(reduced?600:1850)
- cover.classList.add('delivered')
- cover.classList.remove('calling')
- if(reduced)await wait(600)
-
+ ${repeat(6, i => `<rect x="202" y="${127 + 19 * i}" width="96" height="9" rx="5" fill="#321354"/>`)}</g>
+ ${repeat(16, i => `<rect class="meter" x="${42 + i * 19 + (i > 7 ? 112 : 0)}" y="323" width="10" height="47" rx="5" fill="${i % 2 ? '#ff88d2' : '#4de7ff'}" style="animation-delay:-${i * .17}s"/>`)}</svg>`;
+    scene.hidden = false;
+    await wait(reduced ? 600 : 1850);
+    cover.classList.add('delivered');
+    cover.classList.remove('calling');
+    if (reduced)
+        await wait(600);
 }
-async function desertDelivery(get,wait,reduced,sound){
- const cover=get('cover'),number=get('number'),breach=get('breach')
- // Excite damped resonances with fresh noise for each impact, gust and paper fold.
- function texture(layers){
-  const bus=sound()
-  if(!bus)return
-  const audio=bus.context,rate=audio.sampleRate
-  const duration=Math.max(...layers.map(([delay,length])=>delay+length))
-  const buffer=audio.createBuffer(1,Math.ceil(duration*rate),rate)
-  const mix=buffer.getChannelData(0)
-  for(const [delay,length,hz,width,attack,level] of layers){
-   const start=Math.floor(delay*rate),size=Math.floor(length*rate)
-   const samples=new Float32Array(size)
-   const angle=2*Math.PI*hz*(.96+.08*Math.random())/rate
-   const radius=Math.exp(-Math.PI*width/rate)
-   const a=2*radius*Math.cos(angle),b=radius*radius
-   let last=0,prev=0,peak=0
-   for(let i=0;i<size;i++){
-    const t=i/rate
-    const noise=(2*Math.random()-1)*Math.exp(-t*3/length)
-    const value=noise+a*last-b*prev
-    prev=last;last=value
-    const envelope=Math.min(1,t/attack)*(1-i/size)**2
-    samples[i]=value*envelope
-    peak=Math.max(peak,Math.abs(samples[i]))
-   }
-   const gain=level/Math.max(peak,.001)
-   for(let i=0;i<size;i++)mix[start+i]+=samples[i]*gain
-  }
-  for(let i=0;i<mix.length;i++)mix[i]=.88*Math.tanh(mix[i])
-  const source=audio.createBufferSource()
-  source.buffer=buffer
-  source.connect(bus)
-  source.start()
- }
- function strike(depth){
-  const echo=.17+.055*Math.random()
-  texture([
-   [0,.68,81,8,.006,.65],[0,.36,154,24,.004,.32],[0,.12,760,500,.002,.2],
-   [echo,.48,105,19,.012,.22],[.024,.84,310,210,.05,.13],
-   [0,.91,68,48,.15,.09*depth],[.05,.86,1300,950,.18,.045*depth]
-  ])
- }
- cover.classList.add('calling')
- if(!reduced){
-  number.hidden=false
-  for(const n of [3,2,1]){
-   number.textContent=n
-   strike(4-n)
-   await wait(920)
-  }
-  number.hidden=true
- }
- const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('')
- // Only fixed geometry is put into the SVG. Gift data stays outside it.
- breach.innerHTML=`<svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+async function desertDelivery(get, wait, reduced, sound) {
+    const cover = get('cover'), number = get('number'), breach = get('breach');
+    // Excite damped resonances with fresh noise for each impact, gust and paper fold.
+    function texture(layers) {
+        const bus = sound();
+        if (!bus)
+            return;
+        const audio = bus.context, rate = audio.sampleRate;
+        const duration = Math.max(...layers.map(([delay, length]) => delay + length));
+        const buffer = audio.createBuffer(1, Math.ceil(duration * rate), rate);
+        const mix = buffer.getChannelData(0);
+        for (const [delay, length, hz, width, attack, level] of layers) {
+            const start = Math.floor(delay * rate), size = Math.floor(length * rate);
+            const samples = new Float32Array(size);
+            const angle = 2 * Math.PI * hz * (.96 + .08 * Math.random()) / rate;
+            const radius = Math.exp(-Math.PI * width / rate);
+            const a = 2 * radius * Math.cos(angle), b = radius * radius;
+            let last = 0, prev = 0, peak = 0;
+            for (let i = 0; i < size; i++) {
+                const t = i / rate;
+                const noise = (2 * Math.random() - 1) * Math.exp(-t * 3 / length);
+                const value = noise + a * last - b * prev;
+                prev = last;
+                last = value;
+                const envelope = Math.min(1, t / attack) * (1 - i / size) ** 2;
+                samples[i] = value * envelope;
+                peak = Math.max(peak, Math.abs(samples[i]));
+            }
+            const gain = level / Math.max(peak, .001);
+            for (let i = 0; i < size; i++)
+                mix[start + i] += samples[i] * gain;
+        }
+        for (let i = 0; i < mix.length; i++)
+            mix[i] = .88 * Math.tanh(mix[i]);
+        const source = audio.createBufferSource();
+        source.buffer = buffer;
+        source.connect(bus);
+        source.start();
+    }
+    function strike(depth) {
+        const echo = .17 + .055 * Math.random();
+        texture([
+            [0, .68, 81, 8, .006, .65], [0, .36, 154, 24, .004, .32], [0, .12, 760, 500, .002, .2],
+            [echo, .48, 105, 19, .012, .22], [.024, .84, 310, 210, .05, .13],
+            [0, .91, 68, 48, .15, .09 * depth], [.05, .86, 1300, 950, .18, .045 * depth]
+        ]);
+    }
+    cover.classList.add('calling');
+    if (!reduced) {
+        number.hidden = false;
+        for (const n of [3, 2, 1]) {
+            number.textContent = n;
+            strike(4 - n);
+            await wait(920);
+        }
+        number.hidden = true;
+    }
+    const repeat = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join('');
+    // Only fixed geometry is put into the SVG. Gift data stays outside it.
+    breach.innerHTML = `<svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
  <defs>
  <linearGradient id="shell" x2=".8" y2="1"><stop stop-color="#ffdf92"/><stop offset=".38" stop-color="#bd5724"/><stop offset=".72" stop-color="#79321d"/><stop offset="1" stop-color="#2c1315"/></linearGradient>
  <radialGradient id="depth"><stop stop-color="#080611"/><stop offset=".55" stop-color="#200e17"/><stop offset=".85" stop-color="#702618"/><stop offset="1" stop-color="#190d12"/></radialGradient>
  </defs>
  <g class="crest">
- ${repeat(9,i=>`<ellipse cx="${288-i*5}" cy="${454-i*22}" rx="${87+i*11}" ry="${43+i*16}" fill="url(#shell)" stroke="#542018" stroke-width="4"/>`)}
+ ${repeat(9, i => `<ellipse cx="${288 - i * 5}" cy="${454 - i * 22}" rx="${87 + i * 11}" ry="${43 + i * 16}" fill="url(#shell)" stroke="#542018" stroke-width="4"/>`)}
  <circle cx="250" cy="250" r="189" fill="url(#shell)"/>
- ${repeat(36,i=>`<g transform="rotate(${i*10} 250 250)"><path d="M231 106 Q219 67 246 ${i%3?48:32} Q272 63 266 107Z" fill="url(#shell)" stroke="#562218" stroke-width="2"/><path d="M232 88 Q232 71 245 57" fill="none" stroke="#ffd28c" stroke-width="3"/></g>`)}
+ ${repeat(36, i => `<g transform="rotate(${i * 10} 250 250)"><path d="M231 106 Q219 67 246 ${i % 3 ? 48 : 32} Q272 63 266 107Z" fill="url(#shell)" stroke="#562218" stroke-width="2"/><path d="M232 88 Q232 71 245 57" fill="none" stroke="#ffd28c" stroke-width="3"/></g>`)}
  <g class="throat"><circle cx="250" cy="250" r="160" fill="url(#depth)" stroke="#401318" stroke-width="9"/>
- ${repeat(3,j=>`<g opacity="${1-j*.25}" transform="rotate(${j*3} 250 250)">${repeat(64,i=>`<path transform="rotate(${i*5.625} 250 250) translate(0 ${j*25})" fill="${i%2?'#ffcd81':'#fff1c1'}" d="M244 92 Q242 112 253 ${119+i%5*4} L256 93Z"/>`)}</g>`)}
- </g></g></svg>`
- breach.hidden=false
- texture([
-  [0,2.4,58,33,.32,.61],[.06,2.1,136,56,.29,.43],[.19,1.8,350,240,.21,.23],
-  [.32,1.5,1450,900,.09,.16],[.73,1.45,93,26,.17,.37],[.85,1.2,740,490,.12,.17]
- ])
- if(!reduced){
-  for(let i=0;i<110;i++){
-   const grain=document.createElement('span'),side=i%2?1:-1
-   const speed=side*(15+Math.random()*40),lift=25+Math.random()*60
-   grain.style.cssText='position:absolute;left:50%;top:85%;border-radius:50%;background:#ffcf80;width:'+(1+Math.random()*5)+'px;aspect-ratio:1'
-   breach.append(grain)
-   grain.animate(Array.from({length:21},(_,k)=>{
-    const t=k/20
-    return {transform:'translate('+speed*t+'vmin,'+(95*t*t-lift*t)+'vmin)',opacity:1-t*t}
-   }),{duration:1550+Math.random()*950,delay:260+Math.random()*650,fill:'both'})
-  }
- }
- await wait(reduced?650:1920)
- cover.classList.add('delivered')
- cover.classList.remove('calling')
- if(reduced)await wait(700)
- else texture([
-  [0,1.55,460,310,.27,.12],[.2,1.3,1880,980,.24,.1],
-  [1.46,.36,2400,1600,.03,.18],[1.56,.54,1120,830,.06,.12],
-  [2.05,.63,3200,2100,.06,.12],[2.12,.52,850,570,.08,.08]
- ])
-}
-function animateSurprise(colors,delivery,paint,design,ink){
- const get=id=>document.getElementById(id)
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- const piano=get('piano')
- let track,decoded,playing=false
- async function startPiano(){
-  if(!piano||!bus||track||!playing)return
-  try{
-   decoded??=audio.decodeAudioData(Uint8Array.from(atob(piano.textContent),c=>c.charCodeAt(0)).buffer)
-   const buffer=await decoded
-   if(!playing||track)return
-   track=audio.createBufferSource()
-   track.buffer=buffer
-   track.connect(bus)
-   track.start()
-   piano.dataset.playback="started"
-  }catch{
-   // Unsupported audio must never interrupt the visual reveal.
-   decoded=null
-   get('sound').hidden=true
-  }
- }
- let audio,bus,enabled=true,frame
- for(let i=0;i<80;i++){
-  const star=document.createElement('i')
-  star.textContent=i%6?'•':'✦'
-  star.style.cssText='left:'+Math.random()*98+'%;top:'+Math.random()*97+'%;font-size:'+(i%6?7:16)+'px;animation-delay:-'+Math.random()*4+'s'
-  get('sky').append(star)
- }
- if(!reduced){
-  const symbol={Valentine:'♥',Mello:'♫',Party:'◆',Disco:'✦',Dune:''}[design]
-  if(symbol!==undefined)for(let i=0;i<16;i++){
-   const fleck=document.createElement('span')
-   fleck.className='fleck'
-   fleck.textContent=symbol
-   fleck.style.cssText='--x:'+Math.random()*100+'%;--size:'+(10+Math.random()*12)+'px;--speed:'+(13+Math.random()*12)+'s;--delay:-'+Math.random()*24+'s'
-   get('sky').append(fleck)
-  }
- }
- function updateSound(){
-  if(enabled){
-   try{
-    audio??=new AudioContext()
-    audio.resume()
-    if(!bus){
-     bus=audio.createGain()
-     bus.connect(audio.destination)
+ ${repeat(3, j => `<g opacity="${1 - j * .25}" transform="rotate(${j * 3} 250 250)">${repeat(64, i => `<path transform="rotate(${i * 5.625} 250 250) translate(0 ${j * 25})" fill="${i % 2 ? '#ffcd81' : '#fff1c1'}" d="M244 92 Q242 112 253 ${119 + i % 5 * 4} L256 93Z"/>`)}</g>`)}
+ </g></g></svg>`;
+    breach.hidden = false;
+    texture([
+        [0, 2.4, 58, 33, .32, .61], [.06, 2.1, 136, 56, .29, .43], [.19, 1.8, 350, 240, .21, .23],
+        [.32, 1.5, 1450, 900, .09, .16], [.73, 1.45, 93, 26, .17, .37], [.85, 1.2, 740, 490, .12, .17]
+    ]);
+    if (!reduced) {
+        for (let i = 0; i < 110; i++) {
+            const grain = document.createElement('span'), side = i % 2 ? 1 : -1;
+            const speed = side * (15 + Math.random() * 40), lift = 25 + Math.random() * 60;
+            grain.style.cssText = 'position:absolute;left:50%;top:85%;border-radius:50%;background:#ffcf80;width:' + (1 + Math.random() * 5) + 'px;aspect-ratio:1';
+            breach.append(grain);
+            grain.animate(Array.from({ length: 21 }, (_, k) => {
+                const t = k / 20;
+                return { transform: 'translate(' + speed * t + 'vmin,' + (95 * t * t - lift * t) + 'vmin)', opacity: 1 - t * t };
+            }), { duration: 1550 + Math.random() * 950, delay: 260 + Math.random() * 650, fill: 'both' });
+        }
     }
-   }catch{enabled=false}
-  }
-  if(bus)bus.gain.setTargetAtTime(enabled?1:0,audio.currentTime,.01)
-  get('sound').setAttribute('aria-pressed',String(enabled))
-  get('sound').querySelector('span').textContent=enabled?'●':'○'
- }
- get('sound').onclick=()=>{
-  enabled=!enabled
-  updateSound()
-  if(enabled&&playing&&piano)startPiano()
- }
- const canvas=get('confetti'),ctx=canvas.getContext('2d')
- const eventData=JSON.parse(get('eventData').textContent)
- document.querySelectorAll('article canvas').forEach((ticket,i)=>{
-  const [section,row,seat]=eventData.seating?.[i]||[]
-  const labels=[section&&'Section '+section,row&&'Row '+row,seat&&'Seat '+seat].filter(Boolean)
-  if(labels.length)ticket.setAttribute('aria-label',labels.join(', ')+' · Not valid for entry')
-  paint(ticket.getContext('2d',{willReadFrequently:true}),design,ink,i+1,eventData,{section,row,seat})
- })
- function confetti(){
-  const w=canvas.width=innerWidth,h=canvas.height=innerHeight
-  const hearts=document.body?.classList.contains("Valentine")
-  const pieces=Array.from({length:180},(_,i)=>({x:i%2?w:0,v:(i%2?-1:1)*w*(.15+Math.random()*.55),up:h*(.6+Math.random()*.95),spin:3+Math.random()*9,c:colors[2+i%3]}))
-  const start=performance.now()
-  function tick(now){
-   const t=Math.max(0,(now-start)/(delivery?1500:1000))
-   ctx.clearRect(0,0,w,h)
-   if(t>3.1)return
-   for(const p of pieces){
-    ctx.save();ctx.translate(p.x+t*p.v,h*.72-p.up*t+h*.53*t*t)
-    ctx.rotate(p.spin*t);ctx.fillStyle=p.c;if(hearts){
-     ctx.font='20px Georgia';ctx.fillText('♥',-9,6)
-    }else ctx.fillRect(-5,-6,10*Math.cos(t*p.spin),13)
-    ctx.restore()
-   }
-   frame=requestAnimationFrame(tick)
-  }
-  frame=requestAnimationFrame(tick)
- }
- const wait=ms=>new Promise(r=>setTimeout(r,ms))
- get('open').onclick=async()=>{
-  get('open').disabled=true
-  playing=true
-  updateSound()
-  if(enabled&&piano)startPiano()
-  if(design==='Theatre'){
-   get('result').hidden=false
-   get('cover').classList.add('go')
-   if(!reduced)await wait(2500)
-  }else{
-  if(delivery)await delivery(get,wait,reduced,()=>enabled?bus:null)
-  get('cover').classList.add('go')
-  if(!reduced)await wait(delivery?3050:1230)
-  get('cover').hidden=true
-  if(!reduced&&!delivery){
-   get('number').hidden=false
-   for(const n of [3,2,1]){
-    get('number').textContent=n
-    await wait(550)
-   }
-  }
-  }
-  get('cover').hidden=true
-  get('number').hidden=true;get('result').hidden=false
-  get('result').querySelector('h1').focus({preventScroll:true});window.scrollTo(0,0)
-  if(!reduced&&design!=='Theatre')confetti()
- }
- get('print').onclick=()=>window.print()
- get('again').onclick=()=>{
-  playing=false;track?.stop();track=null
-  if(piano)delete piano.dataset.playback
-  cancelAnimationFrame(frame);ctx.clearRect(0,0,canvas.width,canvas.height)
-  get('result').hidden=true;get('cover').hidden=false
-  if(delivery){
-   get('cover').classList.remove('delivered')
-   get('breach').hidden=true
-   get('breach').replaceChildren()
-  }
-  get('cover').classList.remove('go');get('open').disabled=false
-  window.scrollTo(0,0);get('open').focus({preventScroll:true})
- }
+    await wait(reduced ? 650 : 1920);
+    cover.classList.add('delivered');
+    cover.classList.remove('calling');
+    if (reduced)
+        await wait(700);
+    else
+        texture([
+            [0, 1.55, 460, 310, .27, .12], [.2, 1.3, 1880, 980, .24, .1],
+            [1.46, .36, 2400, 1600, .03, .18], [1.56, .54, 1120, 830, .06, .12],
+            [2.05, .63, 3200, 2100, .06, .12], [2.12, .52, 850, 570, .08, .08]
+        ]);
+}
+function animateSurprise(colors, delivery, paint, design, ink) {
+    const get = (id) => document.getElementById(id);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const piano = get('piano');
+    let track, decoded, playing = false;
+    async function startPiano() {
+        if (!piano || !bus || track || !playing)
+            return;
+        try {
+            decoded ??= audio.decodeAudioData(Uint8Array.from(atob(piano.textContent), c => c.charCodeAt(0)).buffer);
+            const buffer = await decoded;
+            if (!playing || track)
+                return;
+            track = audio.createBufferSource();
+            track.buffer = buffer;
+            track.connect(bus);
+            track.start();
+            piano.dataset.playback = "started";
+        }
+        catch {
+            // Unsupported audio must never interrupt the visual reveal.
+            decoded = null;
+            get('sound').hidden = true;
+        }
+    }
+    let audio, bus, enabled = true, frame;
+    for (let i = 0; i < 80; i++) {
+        const star = document.createElement('i');
+        star.textContent = i % 6 ? '•' : '✦';
+        star.style.cssText = 'left:' + Math.random() * 98 + '%;top:' + Math.random() * 97 + '%;font-size:' + (i % 6 ? 7 : 16) + 'px;animation-delay:-' + Math.random() * 4 + 's';
+        get('sky').append(star);
+    }
+    if (!reduced) {
+        const symbol = { Valentine: '♥', Mello: '♫', Party: '◆', Disco: '✦', Dune: '' }[design];
+        if (symbol !== undefined)
+            for (let i = 0; i < 16; i++) {
+                const fleck = document.createElement('span');
+                fleck.className = 'fleck';
+                fleck.textContent = symbol;
+                fleck.style.cssText = '--x:' + Math.random() * 100 + '%;--size:' + (10 + Math.random() * 12) + 'px;--speed:' + (13 + Math.random() * 12) + 's;--delay:-' + Math.random() * 24 + 's';
+                get('sky').append(fleck);
+            }
+    }
+    function updateSound() {
+        if (enabled) {
+            try {
+                audio ??= new AudioContext();
+                audio.resume();
+                if (!bus) {
+                    bus = audio.createGain();
+                    bus.connect(audio.destination);
+                }
+            }
+            catch {
+                enabled = false;
+            }
+        }
+        if (bus)
+            bus.gain.setTargetAtTime(enabled ? 1 : 0, audio.currentTime, .01);
+        get('sound').setAttribute('aria-pressed', String(enabled));
+        get('sound').querySelector('span').textContent = enabled ? '●' : '○';
+    }
+    get('sound').onclick = () => {
+        enabled = !enabled;
+        updateSound();
+        if (enabled && playing && piano)
+            startPiano();
+    };
+    const canvas = document.getElementById('confetti'), ctx = canvas.getContext('2d');
+    const eventData = JSON.parse(get('eventData').textContent);
+    document.querySelectorAll('article canvas').forEach((ticket, i) => {
+        const [section, row, seat] = eventData.seating?.[i] || [];
+        const labels = [section && 'Section ' + section, row && 'Row ' + row, seat && 'Seat ' + seat].filter(Boolean);
+        if (labels.length)
+            ticket.setAttribute('aria-label', labels.join(', ') + ' · Not valid for entry');
+        paint(ticket.getContext('2d', { willReadFrequently: true }), design, ink, i + 1, eventData, { section, row, seat });
+    });
+    function confetti() {
+        const w = canvas.width = innerWidth, h = canvas.height = innerHeight;
+        const hearts = document.body?.classList.contains("Valentine");
+        const pieces = Array.from({ length: 180 }, (_, i) => ({ x: i % 2 ? w : 0, v: (i % 2 ? -1 : 1) * w * (.15 + Math.random() * .55), up: h * (.6 + Math.random() * .95), spin: 3 + Math.random() * 9, c: colors[2 + i % 3] }));
+        const start = performance.now();
+        function tick(now) {
+            const t = Math.max(0, (now - start) / (delivery ? 1500 : 1000));
+            ctx.clearRect(0, 0, w, h);
+            if (t > 3.1)
+                return;
+            for (const p of pieces) {
+                ctx.save();
+                ctx.translate(p.x + t * p.v, h * .72 - p.up * t + h * .53 * t * t);
+                ctx.rotate(p.spin * t);
+                ctx.fillStyle = p.c;
+                if (hearts) {
+                    ctx.font = '20px Georgia';
+                    ctx.fillText('♥', -9, 6);
+                }
+                else
+                    ctx.fillRect(-5, -6, 10 * Math.cos(t * p.spin), 13);
+                ctx.restore();
+            }
+            frame = requestAnimationFrame(tick);
+        }
+        frame = requestAnimationFrame(tick);
+    }
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    get('open').onclick = async () => {
+        get('open').disabled = true;
+        playing = true;
+        updateSound();
+        if (enabled && piano)
+            startPiano();
+        if (design === 'Theatre') {
+            get('result').hidden = false;
+            get('cover').classList.add('go');
+            if (!reduced)
+                await wait(2500);
+        }
+        else {
+            if (delivery)
+                await delivery(get, wait, reduced, () => enabled ? bus : null);
+            get('cover').classList.add('go');
+            if (!reduced)
+                await wait(delivery ? 3050 : 1230);
+            get('cover').hidden = true;
+            if (!reduced && !delivery) {
+                get('number').hidden = false;
+                for (const n of [3, 2, 1]) {
+                    get('number').textContent = String(n);
+                    await wait(550);
+                }
+            }
+        }
+        get('cover').hidden = true;
+        get('number').hidden = true;
+        get('result').hidden = false;
+        get('result').querySelector('h1').focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+        if (!reduced && design !== 'Theatre')
+            confetti();
+    };
+    get('print').onclick = () => window.print();
+    get('again').onclick = () => {
+        playing = false;
+        track?.stop();
+        track = null;
+        if (piano)
+            delete piano.dataset.playback;
+        cancelAnimationFrame(frame);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        get('result').hidden = true;
+        get('cover').hidden = false;
+        if (delivery) {
+            get('cover').classList.remove('delivered');
+            get('breach').hidden = true;
+            get('breach').replaceChildren();
+        }
+        get('cover').classList.remove('go');
+        get('open').disabled = false;
+        window.scrollTo(0, 0);
+        get('open').focus({ preventScroll: true });
+    };
 }

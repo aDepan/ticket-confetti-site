@@ -36,11 +36,15 @@ function makeId(){
  const id=Array.from(b,v=>v.toString(16).padStart(2,'0')).join('')
  return [id.slice(0,8),id.slice(8,12),id.slice(12,16),id.slice(16,20),id.slice(20)].join('-')
 }
-function snapshot(){
+function snapshot(forRecipient=false){
  if(!value('title')){$('title').focus();return}
  if(tickets().length>12){alert('Use up to 12 tickets.');return}
  const data=[theme,tickets().length,...publicFields.map(value)]
- if(!data[6])data.pop() // Keep the original format for default greetings.
+ if(forRecipient&&$('includeSeats').checked){
+  const seating=tickets().map(({section,row,seat})=>[section,row,seat])
+  if(seating.some(entry=>entry.some(Boolean)))data.push(seating)
+ }
+ if(data.length===7&&!data[6])data.pop() // Keep the original format for default greetings.
  return data
 }
 function same(row,data){return row&&JSON.stringify(row.data)===JSON.stringify(data)}
@@ -59,7 +63,7 @@ async function storeEvent(id,data,action){
 }
 async function recordAction(action,active=sharing,data=gift){
  try{
-  await storeEvent(active,data,action)
+  await storeEvent(active,data.slice(0,7),action)
   if(active===sharing)$('markStatus').textContent=action==='Sent'?'Marked as sent.':'Saved to My surprises.'
  }catch{$('markStatus').textContent='History unavailable. Please keep a separate copy.'}
 }
@@ -156,10 +160,10 @@ $('share').onclick=()=>{
  if(!data)return
  if(!same(editing,data))editing={id:makeId(),data}
  sharing=editing.id
- openOptions(data)
+ openOptions(snapshot(true))
 }
 $('mark').onclick=()=>recordAction('Sent')
-$('tryGift').onclick=()=>{const data=snapshot();if(data)showGift(data,true)}
+$('tryGift').onclick=()=>{const data=snapshot(true);if(data)showGift(data,true)}
 $('newGift').onclick=()=>start()
 $('buildTab').onclick=()=>selectView(false)
 $('vaultTab').onclick=()=>{selectView(true);showControls();refresh().catch(unavailable)}

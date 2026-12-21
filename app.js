@@ -73,6 +73,11 @@ function render(){
  Array.from(rowList.children).forEach((row,i)=>row.classList.toggle('selected',i===index))
  draw(list[index],index+1)
 }
+$('includeSeats').onchange=()=>{
+ $('seatHelp').textContent=$('includeSeats').checked
+  ?'Guests will see the section, row and seat for every ticket. This won’t change your printed PDF.'
+  :'Guests will see guest numbers only. Your printed PDF still includes seating.'
+}
 function updateSuggestion(){
  const text=suggestedGreeting(theme)
  $('greeting').placeholder=text
@@ -112,6 +117,12 @@ $('save').onclick=()=>{
  try{
   const pictures=tickets().map((s,i)=>{
    draw(s,i+1)
+   // JPEG has no alpha. Back the ticket with white only for the PDF.
+   ctx.save()
+   ctx.globalCompositeOperation='destination-over'
+   ctx.fillStyle='#fff'
+   ctx.fillRect(0,0,canvas.width,canvas.height)
+   ctx.restore()
    return Uint8Array.from(atob(canvas.toDataURL('image/jpeg',.98).split(',')[1]),x=>x.charCodeAt(0))
   })
   const a=document.createElement('a')

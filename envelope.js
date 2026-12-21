@@ -5,13 +5,13 @@ const envelopeCrypto=(()=>{
  const bytes=n=>crypto.getRandomValues(new Uint8Array(n))
  const pack=b=>btoa(String.fromCharCode(...b)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
  function unpack(s){
-  if(typeof s!=='string'||!s.length||s.length>2400||!/^[a-zA-Z0-9_-]+$/.test(s))throw Error()
+  if(typeof s!=='string'||!s.length||s.length>4600||!/^[a-zA-Z0-9_-]+$/.test(s))throw Error()
   const b=Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
   if(pack(b)!==s)throw Error()
   return b
  }
  function parse(token){
-  if(typeof token!=='string'||token.length>2500)throw Error()
+  if(typeof token!=='string'||token.length>4700)throw Error()
   const parts=token.split('.')
   const [mode,id,seed,body]=parts
   if(!/^[ps]$/.test(mode)||unpack(id).length!==24||unpack(seed).length!==32||

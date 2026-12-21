@@ -82,3 +82,8 @@ nav button[aria-pressed=true],#draft,#mark{background:#242521;color:white;outlin
 #greeting{margin-top:10px}
 #suggestion{display:block;margin:0 0 18px;line-height:1.5;background:transparent;border:0;text-align:left;padding:6px 0;color:#96361f;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 #greeting::placeholder{color:#67645e;opacity:1}
+
+.seatOption{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;line-height:1.4}
+#includeSeats{margin:0;width:18px;height:18px;accent-color:#96361f;flex:none}
+#seatHelp{display:block;margin:7px 0 18px 28px}
+#summary{overflow-wrap:anywhere;white-space:pre-line}

@@ -15,7 +15,7 @@ function paintTicket(c,design,palette,guest,details,ticket={}){
  const {section,row,seat}=ticket
  const read=key=>details[key]||''
  const [bg,ink,...colors]=palette
- c.fillStyle='#fff';c.fillRect(0,0,2250,960)
+ c.clearRect(0,0,c.canvas.width,c.canvas.height)
  c.save()
  c.scale(c.canvas.width/900,c.canvas.height/384)
  c.beginPath()
@@ -144,7 +144,7 @@ function suggestedGreeting(design){
 }
 
 // The exported card is self-contained. Only explicitly selected fields cross this boundary.
-function surprisePage([design,count,title,venue,date,time,greeting=""],swedish=false){
+function surprisePage([design,count,title,venue,date,time,greeting="",seating],swedish=false){
  const motif=['Mello','Valentine','Dune','Avengers'].includes(design)?design:'classic'
  const palette={
   Mello:['#180946','#6828aa','#ff3991','#45d9ff','#fff1a6'],
@@ -162,7 +162,7 @@ function surprisePage([design,count,title,venue,date,time,greeting=""],swedish=f
  const text=t('En överraskning','A surprise')
  const love=motif==='Valentine'
  // Only public fields enter the card. Preserve readable text for small screens and screen readers.
- const details=escape(JSON.stringify({title,venue,date,time}))
+ const details=escape(JSON.stringify({title,venue,date,time,seating}))
  const whenWhere=escape([date,time,venue].filter(Boolean).join(' • '))
  const width=count>4?1350:2250
  const tickets=Array.from({length:count},(_,i)=>`<article><canvas width="${width}" height="${width*384/900}" role="img" aria-label="${t('Gäst','Guest')} ${i+1} · ${t('Ej giltig för entré','Not valid for entry')}"></canvas></article>`).join('')
@@ -200,7 +200,7 @@ button:focus-visible{outline:3px solid var(--gold)}
 .go .seal,.go .hint{opacity:0}.go .lid{transform:rotateX(180deg);z-index:0}.go .paper{transform:translateY(-56%);z-index:1}.go .mail{animation:none}
 #number{font:italic bold min(45vw,230px) Georgia;color:var(--gold);text-shadow:0 0 75px var(--rose)}
 #result{animation:appear .55s ease-out}#result h1{overflow-wrap:anywhere}#result p{margin:20px 0 34px;line-height:1.5}
-article{margin:22px auto;box-shadow:0 12px 38px #0003}
+article{margin:22px auto;filter:drop-shadow(0 10px 16px #0003)}
 article canvas{display:block;width:100%;height:auto}
 #result .details{font-size:clamp(16px,3vw,20px);line-height:1.45;color:var(--gold);overflow-wrap:anywhere}
 #print{background:var(--gold);color:var(--night);font-weight:bold;margin-top:18px}#again{display:block;margin:10px auto}
@@ -459,7 +459,10 @@ function animateSurprise(colors,delivery,paint,design,ink){
  const canvas=get('confetti'),ctx=canvas.getContext('2d')
  const eventData=JSON.parse(get('eventData').textContent)
  document.querySelectorAll('article canvas').forEach((ticket,i)=>{
-  paint(ticket.getContext('2d',{willReadFrequently:true}),design,ink,i+1,eventData)
+  const [section,row,seat]=eventData.seating?.[i]||[]
+  const labels=[section&&'Section '+section,row&&'Row '+row,seat&&'Seat '+seat].filter(Boolean)
+  if(labels.length)ticket.setAttribute('aria-label',labels.join(', ')+' · Not valid for entry')
+  paint(ticket.getContext('2d',{willReadFrequently:true}),design,ink,i+1,eventData,{section,row,seat})
  })
  function confetti(){
   const w=canvas.width=innerWidth,h=canvas.height=innerHeight

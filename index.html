@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZQ3275zU4GCa5qqFYrc8dfgDIUlbPq/LIE8SDFHdMNI=' 'sha256-Vss6DWGIwqy3KobM9AOq97cZlEXJgr5F2HRanuWa+IU=' 'sha256-jkmwSb2aUbe7B2Ccxy0ZdWx6h0vUoOvf+vIjvdVPDbU=' 'sha256-MzrW4aTqPUcobCK4W5jCEG2NxmEbaKb1fIzlGDK+LpE=' 'sha256-eNRhaoqdFH+Xrb50lGBdBiQRZysm4z4IuyYatM4Ozhk=' 'sha256-s8E7zt6/EYiODtiINu/upYM0los4eoN4oWhweBckV/s=' 'sha256-7QTk0PzKw6ORlZioDITF31P2156bBpgS0XDpspgTfiA=' 'sha256-ezOkfG2NuBG3uMMmzMCT+/9sLZgNjKq7H/VTph2WNm4=' 'sha256-/t8PE06GgsL3eMiu0hSdHeXeG820wZlpuqnO94Rwnv4='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: ; worker-src 'self'; frame-src 'self' about:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-EcAZ3xzNU0sErpqLa+l1DopRClDckbNYgznoqDr14Z0=' 'sha256-vE8ilYDwTAkeRaQVEq0tx3gH++0pgZcIdhHHoDzJzno=' 'sha256-4u1wWH65+/FoLlYZofI/8PEkvYUo6hs2UiayYPxz8vA=' 'sha256-Mh2Z1ZitNwHTkCylnrsJUAyKfkUFz4dDKyngByoOmSA=' 'sha256-rTQ6zQAQrrpWjLSItMP/Dd0hLo0EMXzQsSPG4v53UWk=' 'sha256-9N4Q9AdaYvFQCBuuD9AQYesnXISmARbbqkTjOxAYlxw=' 'sha256-yKLx3/2PcC35mkAwFfHB96/x+vEZiXkm+KaYeLd4eOY=' 'sha256-D8IX0rgGNALnpuLq8iYhxddzBni2A6puNNFQ2G41tPY=' 'sha256-deVexdvL7ak4sxbNgjeYVrbKtWpgUJvlQrptND5rG3U='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: ; worker-src 'self'; frame-src 'self' about:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ticket Confetti • Printable gift tickets</title>
 <link rel="stylesheet" href="style.css">
 <body>
 <div id="editor"><header><strong><i>✳</i> Ticket Confetti</strong><nav><button id="buildTab" aria-pressed="true">Builder</button><button id="vaultTab" aria-pressed="false">My surprises <span id="total"></span></button></nav></header>
 <main id="vault" hidden>
 <div class="bar"><h1>My <em>surprises</em></h1><button id="newGift">＋ New surprise</button></div>
-<div id="manage" hidden><h2>Manage encrypted links</h2><small>Controls are stored only in this browser and excluded from backups. Revocation stops future downloads. It cannot erase copies.</small><div id="links"></div></div><p id="vaultHint">Saved in this browser. Download a backup before moving devices or clearing site data.</p>
+<div id="manage" hidden><h2>Manage encrypted links</h2><small>Controls are stored only in this browser and excluded from backups. Revocation stops future downloads. It cannot erase copies.</small><div id="links"></div></div><p id="vaultHint">Seating isn’t saved. To include it, edit a copy and enter the seats again. Saved in this browser. Download a backup before moving devices or clearing site data.</p>
 <div class="tools"><input type="search" id="search" aria-label="Search surprises" placeholder="Search events, venues or styles"><select id="filter" aria-label="Filter by status"><option value="">All statuses</option><option>Draft</option><option>Prepared</option><option>Sent</option></select>
 <button id="backup">Backup</button><button id="restore">Restore</button><input id="importData" type="file" accept=".json" hidden></div>
 <p id="vaultStatus" role="status"></p><div id="cards"></div>
@@ -35,6 +35,8 @@
 <label>Opening greeting · shared with guests<input id="greeting" form="ticketForm" maxlength="80" aria-describedby="greetingHelp"></label>
 <small id="greetingHelp">Leave blank to use the suggestion.</small>
 <button type="button" id="suggestion" form="ticketForm"></button>
+<label class="seatOption"><input id="includeSeats" type="checkbox" checked aria-describedby="seatHelp">Include seating details in the surprise</label>
+<small id="seatHelp">Guests will see the section, row and seat for every ticket. This won’t change your printed PDF.</small>
 <div class="tools"><button id="draft">Save draft</button><button id="tryGift">▷ Preview envelope</button></div>
 <small id="saved" role="status">History saves event details, greeting, count and style on this device. Seats, print notes and files stay out of history.</small>
 <button id="save">↓ &nbsp; Download A4 PDF</button>

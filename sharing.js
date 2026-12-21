@@ -1,11 +1,18 @@
-// Local controls contain link IDs and dates only. Firebase Auth proves ownership.
-async function controls(run, write = false) {
-    const connection = await new Promise((ok, fail) => {
-        const req = indexedDB.open('ticket-confetti-controls', 1);
-        req.onupgradeneeded = () => req.result.createObjectStore('controls', { keyPath: 'id' });
+// This database stores link controls and timestamps, never invitation contents.
+function openShareStorage() {
+    return new Promise((ok, fail) => {
+        const req = indexedDB.open('ticket-confetti-controls', 2);
+        req.onupgradeneeded = event => {
+            if (event.oldVersion === 0)
+                req.result.createObjectStore('controls', { keyPath: 'id' });
+            req.result.createObjectStore('rateLimit');
+        };
         req.onsuccess = () => ok(req.result);
         req.onerror = req.onblocked = () => fail(Error());
     });
+}
+async function controls(run, write = false) {
+    const connection = await openShareStorage();
     try {
         return await new Promise((ok, fail) => {
             const tx = connection.transaction('controls', write ? 'readwrite' : 'readonly');
@@ -53,11 +60,37 @@ async function showControls() {
         $('links').textContent = 'Management storage unavailable.';
     }
 }
+async function reserveLocalLink() {
+    const connection = await openShareStorage();
+    try {
+        return await new Promise((resolve, reject) => {
+            const transaction = connection.transaction('rateLimit', 'readwrite');
+            const store = transaction.objectStore('rateLimit');
+            const read = store.get('links');
+            let retryIn = 0;
+            read.onsuccess = () => {
+                const now = Date.now();
+                const recent = (read.result ?? []).filter((time) => time > now - 60_000);
+                if (recent.length >= 2) {
+                    retryIn = Math.ceil((recent[0] + 60_000 - now) / 1000);
+                    return;
+                }
+                store.put([...recent, now], 'links');
+            };
+            transaction.oncomplete = () => resolve(retryIn);
+            transaction.onabort = () => reject(transaction.error);
+        });
+    }
+    finally {
+        connection.close();
+    }
+}
 let generation = 0;
 function clearLink() {
     generation++;
     $('generated').hidden = true;
     $('url').value = '';
+    $('generate').removeAttribute('aria-busy');
     $('feedback').textContent = '';
 }
 function updateMode() {
@@ -73,7 +106,7 @@ function prepareShare() {
     $('days').value = '30';
     updateMode();
     $('expiryLabel').hidden = !service;
-    $('retention').textContent = service ? 'Encrypted here and stored in Firebase. One new link per five seconds per anonymous creator. Revoke in My surprises on this browser. Clearing site data removes your controls.' : 'Self-contained link. No expiration or revocation.';
+    $('retention').textContent = service ? 'Encrypted here and stored in Firebase. Revoke in My surprises on this browser. Clearing site data removes your controls.' : 'Self-contained link. No expiration or revocation.';
     if (location.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
         $('settings').disabled = true;
         $('feedback').textContent = 'Use the HTTPS site to create encrypted links.';
@@ -93,7 +126,8 @@ $('generate').onclick = async () => {
         return;
     }
     $('settings').disabled = true;
-    $('feedback').textContent = 'Encrypting on this device…';
+    $('generate').setAttribute('aria-busy', 'true');
+    $('feedback').textContent = 'Creating your link…';
     try {
         const { token, id, body } = await envelopeCrypto.seal(data, pass);
         if (run !== generation)
@@ -124,6 +158,15 @@ $('generate').onclick = async () => {
         }
         if (run !== generation)
             return;
+        if (!service) {
+            const retryIn = await reserveLocalLink();
+            if (run !== generation)
+                return;
+            if (retryIn) {
+                $('feedback').textContent = 'Try again in ' + retryIn + (retryIn === 1 ? ' second.' : ' seconds.');
+                return;
+            }
+        }
         const url = new URL('ticket.html', location.href).href + '#v2=' + suffix;
         $('url').value = url;
         $('generated').hidden = false;
@@ -131,12 +174,17 @@ $('generate').onclick = async () => {
         $('feedback').textContent = (location.protocol !== 'https:' ? 'Local test only. ' : '') + status + (pass === null ? ' Anyone with the link can open it.' : ' Send the passphrase separately.');
         $('generated').scrollIntoView({ block: 'nearest' });
     }
-    catch {
-        if (run === generation)
-            $('feedback').textContent = 'Could not create a link. Wait five seconds, check your connection and allow browser storage.';
+    catch (error) {
+        if (run !== generation)
+            return;
+        $('feedback').textContent = error instanceof Error && error.message === 'invitation-rate-limit'
+            ? 'Try again in a moment.'
+            : 'Could not create a link. Check your connection and allow browser storage.';
     }
     finally {
-        if (run === generation)
+        if (run === generation) {
+            $('generate').removeAttribute('aria-busy');
             $('settings').disabled = false;
+        }
     }
 };

@@ -37,8 +37,10 @@ function qrCard() {
                 }
                 c.restore();
             }
-        text('✦    S P E C I A L   D E L I V E R Y    ✦', 172, 'bold 38px Arial');
-        text(value('cardCaption') || 'A surprise for you', 362, 'italic bold 118px Georgia', 1090);
+        const sv = gift[8] === 'sv';
+        $('cardCaption').placeholder = sv ? 'En överraskning till dig' : 'A surprise for you';
+        text(sv ? '✦    E N   G Å V A   T I L L   D I G    ✦' : '✦    S P E C I A L   D E L I V E R Y    ✦', 172, 'bold 38px Arial');
+        text(value('cardCaption') || $('cardCaption').placeholder, 362, 'italic bold 118px Georgia', 1090);
         const n = code.getModuleCount(), size = Math.floor(1080 / (n + 8)), side = size * n;
         const x = Math.floor((1500 - side) / 2), y = Math.floor(1030 - side / 2);
         c.fillStyle = '#fff';
@@ -50,8 +52,8 @@ function qrCard() {
             for (let j = 0; j < n; j++)
                 if (code.isDark(i, j))
                     c.fillRect(x + j * size, y + i * size, size, size);
-        text('Scan to open your gift', 1748, 'bold 65px Georgia');
-        text($('access').value === 'p' ? 'You’ll also need the separate passphrase.' : 'Point your phone camera at the code.', 1836, '40px Arial', 1060);
+        text(sv ? 'Skanna för att öppna din present' : 'Scan to open your gift', 1748, 'bold 65px Georgia');
+        text(sv ? ($('access').value === 'p' ? 'Du behöver också lösenfrasen.' : 'Rikta mobilkameran mot koden.') : $('access').value === 'p' ? 'You’ll also need the separate passphrase.' : 'Point your phone camera at the code.', 1836, '40px Arial', 1060);
         c.save();
         c.setLineDash([12, 12]);
         c.beginPath();
@@ -59,7 +61,7 @@ function qrCard() {
         c.lineTo(1330, 1910);
         c.stroke();
         c.restore();
-        text('T I C K E T   C O N F E T T I     /     G I F T   O N L Y', 1996, 'bold 29px Arial');
+        text(sv ? 'T I C K E T   C O N F E T T I     /     P R E S E N T' : 'T I C K E T   C O N F E T T I     /     G I F T   O N L Y', 1996, 'bold 29px Arial');
     }
     function resetCard() {
         code = null;

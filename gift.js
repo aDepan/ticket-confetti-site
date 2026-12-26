@@ -26,7 +26,7 @@ function openOptions(data) {
         section && 'Section ' + section, row && 'Row ' + row,
         seats[0] && (seats.length > 1 ? 'Seats ' : 'Seat ') + seats.join(', ')
     ].filter(Boolean).join(' · ') || 'Unassigned').join('\n') || 'Seating not included.';
-    summary.replaceChildren(heading, [venue, date, time, design === title ? '' : design].filter(Boolean).join(' · '), greeting ? '\n“' + greeting + '”' : '', invitation ? '\n' + (extra || invitationMessages[design]) : '', seating);
+    summary.replaceChildren(heading, [venue, date, time, design === title ? '' : design].filter(Boolean).join(' · '), greeting ? '\n“' + greeting + '”' : '', invitation ? '\n' + (extra || (data[8] === 'sv' ? swedishMessages : invitationMessages)[design]) : '', seating);
     prepareShare();
     $('options').showModal();
     $('shareBody').scrollTop = 0;

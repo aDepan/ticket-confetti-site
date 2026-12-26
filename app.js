@@ -68,9 +68,10 @@ $('addTicket').onclick = () => {
 };
 function draw(ticket, guest = 1, design = theme) {
     paintTicket(ctx, design, themes[design], guest, {
-        title: value('title'), venue: value('venue'), date: value('date'), time: value('time'), note: value('note')
+        swedish: isSwedish(), title: value('title'), venue: value('venue'), date: value('date'), time: value('time'), note: value('note')
     }, ticket);
 }
+const isSwedish = () => $('cardLanguage').value === 'sv';
 const isInvite = () => Object.hasOwn(occasions, theme);
 const modes = [{ theme: 'Mello' }, { theme: 'Fika', title: occasions.Fika }];
 const modeFields = ['title', 'venue', 'date', 'time', 'greeting', 'inviteMessage'];
@@ -78,6 +79,13 @@ const cardStyle = document.createElement('style');
 cardStyle.textContent = invitationCardStyles;
 document.head.append(cardStyle);
 $('inviteMessage').addEventListener('input', render);
+$('cardLanguage').onchange = () => {
+    const note = $('note');
+    if (['You and me, dancing all night!', 'Du och jag dansar hela natten!'].includes(note.value)) {
+        note.value = isSwedish() ? 'Du och jag dansar hela natten!' : 'You and me, dancing all night!';
+    }
+    chooseTheme(theme);
+};
 function chooseTheme(name, restore = false) {
     const from = Number(isInvite()), to = Number(Object.hasOwn(occasions, name));
     if (!restore && from !== to) {
@@ -86,12 +94,14 @@ function chooseTheme(name, restore = false) {
             $(key).value = modes[to][key] ?? '';
         }
     }
-    if (!restore && to && (!value('title') || Object.values(occasions).includes(value('title'))))
-        $('title').value = occasions[name];
+    const titles = isSwedish() ? swedishTitles : occasions;
+    const messages = isSwedish() ? swedishMessages : invitationMessages;
+    if (!restore && to && (!value('title') || [...Object.values(occasions), ...Object.values(swedishTitles)].includes(value('title'))))
+        $('title').value = titles[name];
     if (to) {
         const message = $('inviteMessage');
-        message.placeholder = invitationMessages[name];
-        if (!restore && (!message.value.trim() || Object.values(invitationMessages).includes(message.value)))
+        message.placeholder = messages[name];
+        if (!restore && (!message.value.trim() || [...Object.values(invitationMessages), ...Object.values(swedishMessages)].includes(message.value)))
             message.value = message.placeholder;
     }
     theme = name;
@@ -116,7 +126,7 @@ $('ticketMode').onclick = () => chooseTheme(modes[0].theme);
 $('inviteMode').onclick = () => chooseTheme(modes[1].theme);
 function render() {
     if (isInvite()) {
-        $('invitePreview').innerHTML = invitationCard(theme, value('title'), value('venue'), value('date'), value('time'), value('inviteMessage'), 'h2');
+        $('invitePreview').innerHTML = invitationCard(theme, value('title'), value('venue'), value('date'), value('time'), value('inviteMessage'), 'h2', isSwedish());
         return;
     }
     const list = tickets();
@@ -132,7 +142,7 @@ $('includeSeats').onchange = () => {
         : 'Guests will see guest numbers only. Your printed PDF still includes seating.';
 };
 function updateSuggestion() {
-    const text = suggestedGreeting(theme);
+    const text = suggestedGreeting(theme, isSwedish());
     $('greeting').placeholder = text;
     $('suggestion').textContent = 'Use “' + text + '”';
 }

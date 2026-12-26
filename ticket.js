@@ -11,12 +11,22 @@ async function showReceivedGift(data) {
         document.head.append(script);
     });
     await music;
+    document.documentElement.lang = data[8] ?? 'en';
     const frame = guestElement('player').querySelector('iframe');
     frame.onload = () => {
         guestElement('gate').hidden = true;
         guestElement('player').hidden = false;
     };
     frame.srcdoc = surprisePage(data);
+}
+// A protected invitation reveals its card language only after unlocking.
+const swedishBrowser = navigator.language.toLowerCase().startsWith('sv');
+if (swedishBrowser) {
+    document.documentElement.lang = 'sv';
+    document.title = 'En överraskning till dig';
+    guestElement('gate').querySelector('h1').textContent = 'En överraskning till dig.';
+    guestElement('unlockPass').labels[0].firstChild.textContent = 'Lösenfras';
+    guestElement('unlock').textContent = 'Öppna kuvertet';
 }
 async function receive() {
     if (location.hash.startsWith('#gift=')) {
@@ -43,7 +53,7 @@ async function receive() {
         };
         if (mode === 's')
             return await reveal(null);
-        guestElement('gateMsg').textContent = 'Enter the passphrase shared by the sender. Never enter an account password here.';
+        guestElement('gateMsg').textContent = swedishBrowser ? 'Ange lösenfrasen du fick av avsändaren. Använd aldrig lösenordet till ditt konto.' : 'Enter the passphrase shared by the sender. Never enter an account password here.';
         guestElement('gate').hidden = false;
         guestElement('lock').hidden = false;
         guestElement('unlockPass').focus();
@@ -55,7 +65,7 @@ async function receive() {
                 await reveal(guestElement('unlockPass').value);
             }
             catch {
-                guestElement('gateMsg').textContent = 'Check your passphrase. The link may also have expired or been revoked.';
+                guestElement('gateMsg').textContent = swedishBrowser ? 'Kontrollera lösenfrasen. Länken kan också ha gått ut eller återkallats.' : 'Check your passphrase. The link may also have expired or been revoked.';
             }
             finally {
                 guestElement('unlock').disabled = false;
@@ -68,6 +78,6 @@ async function receive() {
 }
 function invitationUnavailable() {
     guestElement('gate').hidden = false;
-    guestElement('gateMsg').textContent = 'This invitation is incomplete, expired or unavailable. Ask the sender for a new link.';
+    guestElement('gateMsg').textContent = swedishBrowser ? 'Inbjudan är ofullständig eller har gått ut. Be avsändaren om en ny länk.' : 'This invitation is incomplete, expired or unavailable. Ask the sender for a new link.';
 }
 receive();

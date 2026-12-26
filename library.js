@@ -4,7 +4,7 @@ function validateRecord(row) {
     const { id, data, log } = row;
     if (typeof id !== 'string' || !/^[-a-f0-9]{36}$/.test(id) || !Array.isArray(log) || !log.length)
         throw Error();
-    if (!Array.isArray(data) || (![6, 7].includes(data.length) && !(data.length === 8 && Object.hasOwn(occasions, data[0]))) || JSON.stringify(data).length > 1536 || log.length > 10000)
+    if (!Array.isArray(data) || (![6, 7].includes(data.length) && !(data.length === 8 && Object.hasOwn(occasions, data[0])) && !(data.length === 9 && (data[7] === null || Object.hasOwn(occasions, data[0])))) || JSON.stringify(data).length > 1536 || log.length > 10000)
         throw Error();
     const checked = decodeGift(encodeGift(data));
     return { id, data: checked, log: log.map(({ action, at }) => {
@@ -59,6 +59,11 @@ function snapshot(forRecipient = false) {
         if (seating.some(entry => entry.some(Boolean)))
             data.push(seating);
     }
+    if (isSwedish()) {
+        if (data.length === 7)
+            data.push(null);
+        data.push('sv');
+    }
     if (data.length === 7 && !data[6])
         data.pop(); // Keep the original format for default greetings.
     return data;
@@ -81,7 +86,14 @@ async function storeEvent(id, data, action) {
 }
 async function recordAction(action, active = sharing, data = gift) {
     try {
-        await storeEvent(active, Object.hasOwn(occasions, data[0]) ? data : data.slice(0, 7), action);
+        const saved = data.slice();
+        if (!Object.hasOwn(occasions, data[0])) {
+            if (data[8] === 'sv')
+                saved[7] = null;
+            else if (data.length === 8)
+                saved.pop();
+        }
+        await storeEvent(active, saved, action);
         if (active === sharing)
             $('markStatus').textContent = action === 'Sent' ? 'Marked as sent.' : 'Saved to My surprises.';
     }
@@ -106,10 +118,11 @@ function start(data) {
     chooseTheme(data?.[0] || theme, true);
     editing = null;
     if (data) {
+        $('cardLanguage').value = data[8] ?? 'en';
         const [design, n, ...details] = data;
         publicFields.forEach((key, i) => $(key).value = String(details[i] ?? ''));
         replaceRows(Array.from({ length: n }, () => ({})));
-        $('inviteMessage').value = Object.hasOwn(occasions, design) ? data[7] ?? invitationMessages[design] : '';
+        $('inviteMessage').value = Object.hasOwn(occasions, design) ? data[7] ?? (isSwedish() ? swedishMessages : invitationMessages)[design] : '';
         chooseTheme(design, true);
     }
     $('clear').textContent = 'Clear all';

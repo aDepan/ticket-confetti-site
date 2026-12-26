@@ -152,3 +152,6 @@ body:has(#options[open]){overflow:hidden}
 }
 @keyframes generate-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#generate[aria-busy=true]::before{animation:none}}
+
+.languageChoice{display:inline-flex;align-items:center;gap:12px;margin:0 0 22px 18px;vertical-align:middle}
+@media(max-width:600px){.languageChoice{display:flex;margin-left:0;justify-content:space-between}}

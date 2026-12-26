@@ -5,15 +5,25 @@ const invitationMessages = {
     Dinner: 'Join us for dinner and good conversation. We’d love to see you.',
     'Valentine dinner': 'Join us for a candlelit dinner to celebrate Valentine’s Day.'
 };
+const swedishTitles = {
+    Fika: 'Fika tillsammans', Semla: 'Semmeldagen', Dinner: 'Middag tillsammans',
+    'Valentine dinner': 'Middag på alla hjärtans dag'
+};
+const swedishMessages = {
+    Fika: 'Kom och fika med oss! Vi bjuder på något gott och en stund att prata ikapp.',
+    Semla: 'Fira semmeldagen med oss! Det blir kaffe, semlor och extra mycket grädde.',
+    Dinner: 'Välkommen på middag! Vi ser fram emot god mat och trevligt sällskap.',
+    'Valentine dinner': 'Fira alla hjärtans dag med oss över en middag i levande ljus.'
+};
 const invitationMessageLimit = 160;
-function invitationCard(design, title, venue, date, time, message, heading = 'h1') {
+function invitationCard(design, title, venue, date, time, message, heading = 'h1', swedish = false) {
     const escapeText = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
     const [paper, ink, , , accent] = themes[design];
     return `<div class="invitationCard" style="--card-paper:${paper};--card-ink:${ink};--card-accent:${accent}">
  ${occasionArt(design)}
- <small class="cardKicker">You’re invited</small>
- <${heading} class="cardTitle" tabindex="-1">${escapeText(title || occasions[design])}</${heading}>
- <p class="cardMessage">${escapeText(message || invitationMessages[design])}</p>
+ <small class="cardKicker">${swedish ? 'Välkommen!' : 'You’re invited'}</small>
+ <${heading} class="cardTitle" tabindex="-1">${escapeText(title || (swedish ? swedishTitles : occasions)[design])}</${heading}>
+ <p class="cardMessage">${escapeText(message || (swedish ? swedishMessages : invitationMessages)[design])}</p>
  ${date || time || venue ? `<div class="cardDetails">${date || time ? `<strong>${escapeText([date, time].filter(Boolean).join(' · '))}</strong>` : ''}${venue ? `<span>${escapeText(venue)}</span>` : ''}</div>` : ''}
  </div>`;
 }
@@ -286,8 +296,9 @@ function paintTicket(c, design, palette, guest, details, ticket = {}) {
         }
     }
     c.restore();
-    line(design === 'Valentine' ? '♥    W I T H   L O V E   •   1 4   F E B' : '✦    A   G I F T   F O R   Y O U', 38, 49, 15, 350);
-    const title = read('title') || 'Your event';
+    const sv = details.swedish;
+    line(sv ? (design === 'Valentine' ? '♥    M E D   K Ä R L E K   •   1 4   F E B' : '✦    E N   G Å V A   T I L L   D I G') : design === 'Valentine' ? '♥    W I T H   L O V E   •   1 4   F E B' : '✦    A   G I F T   F O R   Y O U', 38, 49, 15, 350);
+    const title = read('title') || (sv ? 'Ditt evenemang' : 'Your event');
     const parts = title.match(/^(.{10,25})\s(.+)$/);
     const rows = title.length > 18 ? (parts ? parts.slice(1) : [title.slice(0, 26), title.slice(26)].filter(Boolean)) : [title];
     rows.forEach((s, i) => line(s, 35, rows.length === 1 ? 150 : 111 + i * 54, rows.length === 1 ? 72 : 52, 456, ink, ['Disco', 'Mello', 'Avengers'].includes(design) ? 'bold' : 'italic', ['Mello', 'Avengers'].includes(design) ? 'Arial' : 'Georgia'));
@@ -300,10 +311,10 @@ function paintTicket(c, design, palette, guest, details, ticket = {}) {
     c.lineTo(664, 274);
     c.stroke();
     line(read('note'), 38, 317, 25, 620, ink, 'italic', 'Georgia');
-    line('KEEPSAKE ONLY    •    NOT VALID FOR ENTRY', 38, 355, 13, 610);
-    const stub = [['SECTION', section], ['ROW', row], ['SEAT', seat]].filter(pair => pair[1]);
+    line(sv ? 'MINNESBILJETT    •    EJ GILTIG FÖR ENTRÉ' : 'KEEPSAKE ONLY    •    NOT VALID FOR ENTRY', 38, 355, 13, 610);
+    const stub = [[sv ? 'SEKTION' : 'SECTION', section], [sv ? 'RAD' : 'ROW', row], [sv ? 'PLATS' : 'SEAT', seat]].filter(pair => pair[1]);
     if (!stub.length)
-        stub.push(['GUEST', String(guest).padStart(2, '0')]);
+        stub.push([sv ? 'GÄST' : 'GUEST', String(guest).padStart(2, '0')]);
     stub.forEach(([key, v], i) => {
         const y = 192 + (i - (stub.length - 1) / 2) * 104;
         c.textAlign = 'center';
@@ -312,7 +323,15 @@ function paintTicket(c, design, palette, guest, details, ticket = {}) {
     });
     c.restore();
 }
-function suggestedGreeting(design) {
+function suggestedGreeting(design, swedish = false) {
+    if (swedish)
+        return {
+            Fika: 'Ska vi ta en fika?', Semla: 'Spara plats för en semla!', Dinner: 'Sugen på middag?',
+            'Valentine dinner': 'En kväll att fira kärleken.', Theatre: 'Snart går ridån upp…',
+            Mello: 'Redo för Mello?', Valentine: 'Till dig, mitt hjärta.', Dune: 'Något rör sig under sanden.',
+            Avengers: 'Redo för nästa uppdrag?', Aurora: 'Vi ses under stjärnorna.',
+            Party: 'Nu firar vi!', Disco: 'Får jag lov?', Riviera: 'Lite solsken till dig.', Velvet: 'En kväll bara för dig.'
+        }[design];
     return {
         Fika: 'Coffee and a little time together?', Semla: 'Save room for a semla!', Dinner: 'Come to dinner?', 'Valentine dinner': 'A table for two, just us.', Theatre: 'The curtain is about to rise…',
         Mello: 'Ready for Mello?', Valentine: 'For you, my love.', Dune: 'Something stirs beneath the sand.',
@@ -322,7 +341,7 @@ function suggestedGreeting(design) {
     }[design];
 }
 // The exported card is self-contained. Only explicitly selected fields cross this boundary.
-function surprisePage([design, count, title, venue, date, time, greeting = "", extra], swedish = false) {
+function surprisePage([design, count, title, venue, date, time, greeting = "", extra, language], swedish = language === 'sv') {
     const invite = Object.hasOwn(occasions, design);
     const theatre = design === 'Theatre';
     const motif = design === 'Valentine dinner' ? 'Valentine' : ['Theatre', 'Mello', 'Valentine', 'Dune', 'Avengers'].includes(design) ? design : 'classic';
@@ -347,14 +366,12 @@ function surprisePage([design, count, title, venue, date, time, greeting = "", e
     const text = t('En överraskning', 'A surprise');
     const love = motif === 'Valentine';
     // Only public fields enter the card. Preserve readable text for small screens and screen readers.
-    const details = escape(JSON.stringify({ title, venue, date, time, seating: invite ? undefined : extra }));
+    const details = escape(JSON.stringify({ title, venue, date, time, swedish, seating: invite ? undefined : extra }));
     const whenWhere = escape([date, time, venue].filter(Boolean).join(' • '));
     const width = count > 4 ? 1350 : 2250;
     const tickets = invite ? '' : Array.from({ length: count }, (_, i) => `<article><canvas width="${width}" height="${width * 384 / 900}" role="img" aria-label="${t('Gäst', 'Guest')} ${i + 1} · ${t('Ej giltig för entré', 'Not valid for entry')}"></canvas></article>`).join('');
     const delivery = { Dune: desertDelivery, Mello: stageDelivery, Valentine: stageDelivery }[motif];
-    const heading = escape(greeting.trim() || (swedish ? ({
-        Dune: 'Något rör sig under sanden.', Mello: 'Är du redo för Mello?', Valentine: 'Till dig, mitt hjärta.'
-    }[design] || 'Psst… det här är till dig!') : suggestedGreeting(design)));
+    const heading = escape(greeting.trim() || suggestedGreeting(design, swedish));
     const intro = {
         Dune: ['☀', t('ÖKNENS POST', 'DESERT DELIVERY'), t('Kalla på masken', 'Call the worm')],
         Mello: ['♫', t('DIREKT FRÅN SCENEN', 'LIVE ON STAGE'), t('Starta showen', 'Start the show')],
@@ -498,14 +515,14 @@ body.Valentine:before{background:radial-gradient(ellipse at 50% 40%,#ae3155,tran
 ${invite ? invitationCardStyles : ''}
 </style><body data-theme="${design}" class="${motif}${delivery ? ' special' : ''}"><div id="sky" aria-hidden="true"></div>
 <button id="sound" aria-pressed="true">♫ ${t('Ljud', 'Sound')} <span>●</span></button>
-<main><div id="cover">${delivery ? '<div id="breach" hidden aria-hidden="true"></div>' : `<small>✦ &nbsp; ${theatre ? 'THEATRE & BALLET' : invite ? 'YOU’RE INVITED' : t('HEMLIG POST', 'SPECIAL DELIVERY')} &nbsp; ✦</small>
+<main><div id="cover">${delivery ? '<div id="breach" hidden aria-hidden="true"></div>' : `<small>✦ &nbsp; ${theatre ? t('TEATER & BALETT', 'THEATRE & BALLET') : invite ? t('DU ÄR BJUDEN', 'YOU’RE INVITED') : t('HEMLIG POST', 'SPECIAL DELIVERY')} &nbsp; ✦</small>
 <h1>${heading}</h1>
 `}
-<button id="open">${delivery ? `<span id="summon"><span class="beacon" aria-hidden="true">${intro[0]}</span><small>${intro[1]}</small><strong>${heading}</strong><span class="hint">${intro[2]}</span></span>` : ''}<span class="mail" aria-hidden="true"><span class="paper">✦</span><span class="front"></span><span class="lid"></span><span class="seal">${({ Mello: "♫", Dune: "☀", Avengers: "ϟ" })[motif] || "♥"}</span></span>${delivery ? '' : `<span class="hint">${theatre ? 'Raise the curtain' : t('Öppna kuvertet', 'Open the envelope')}</span>`}</button></div>
+<button id="open">${delivery ? `<span id="summon"><span class="beacon" aria-hidden="true">${intro[0]}</span><small>${intro[1]}</small><strong>${heading}</strong><span class="hint">${intro[2]}</span></span>` : ''}<span class="mail" aria-hidden="true"><span class="paper">✦</span><span class="front"></span><span class="lid"></span><span class="seal">${({ Mello: "♫", Dune: "☀", Avengers: "ϟ" })[motif] || "♥"}</span></span>${delivery ? '' : `<span class="hint">${theatre ? t('Dra upp ridån', 'Raise the curtain') : t('Öppna kuvertet', 'Open the envelope')}</span>`}</button></div>
 <div id="number" hidden></div>
-<div id="result" hidden>${invite ? invitationCard(design, title, venue, date, time, extra) : `<small>✦ &nbsp; ${love ? t('GLAD ALLA HJÄRTANS DAG', 'HAPPY VALENTINE’S DAY') : t('ÖVERRASKNING!', 'SURPRISE!')} &nbsp; ✦</small>
-<h1 tabindex="-1">${love ? escape(title) : t('Vi ska på Mello!', 'You’re going to ' + escape(title) + '!')}</h1>
-<p>${love ? t('Min favoritplats är bredvid dig.', 'My favourite seat is next to you.') : t('Du och jag, mamma och dotter. Vi sjunger med så högt vi kan!', 'Your gift tickets are here.')}</p>
+<div id="result" hidden>${invite ? invitationCard(design, title, venue, date, time, extra, 'h1', swedish) : `<small>✦ &nbsp; ${love ? t('GLAD ALLA HJÄRTANS DAG', 'HAPPY VALENTINE’S DAY') : t('ÖVERRASKNING!', 'SURPRISE!')} &nbsp; ✦</small>
+<h1 tabindex="-1">${love ? escape(title) : t('Du ska på ' + escape(title) + '!', 'You’re going to ' + escape(title) + '!')}</h1>
+<p>${love ? t('Min favoritplats är bredvid dig.', 'My favourite seat is next to you.') : t('Här är dina presentbiljetter.', 'Your gift tickets are here.')}</p>
 ${whenWhere ? `<p class="details">${whenWhere}</p>` : ''}`}<div hidden id="eventData">${details}</div>
 ${tickets}<button id="print">${t('Skriv ut eller spara som PDF', 'Print or save as PDF')}</button><button id="again">↻ &nbsp; ${t('Öppna igen', 'Open again')}</button></div></main>
 ${typeof cardMusic !== 'undefined' && cardMusic[design] ? '<div id="piano" hidden>' + cardMusic[design] + '</div>' : ''}
@@ -717,9 +734,10 @@ function animateSurprise(colors, delivery, paint, design, ink) {
     const eventData = JSON.parse(get('eventData').textContent);
     document.querySelectorAll('article canvas').forEach((ticket, i) => {
         const [section, row, seat] = eventData.seating?.[i] || [];
-        const labels = [section && 'Section ' + section, row && 'Row ' + row, seat && 'Seat ' + seat].filter(Boolean);
+        const sv = eventData.swedish;
+        const labels = [section && (sv ? 'Sektion ' : 'Section ') + section, row && (sv ? 'Rad ' : 'Row ') + row, seat && (sv ? 'Plats ' : 'Seat ') + seat].filter(Boolean);
         if (labels.length)
-            ticket.setAttribute('aria-label', labels.join(', ') + ' · Not valid for entry');
+            ticket.setAttribute('aria-label', labels.join(', ') + (sv ? ' · Ej giltig för entré' : ' · Not valid for entry'));
         paint(ticket.getContext('2d', { willReadFrequently: true }), design, ink, i + 1, eventData, { section, row, seat });
     });
     function confetti() {

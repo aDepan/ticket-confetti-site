@@ -83,13 +83,13 @@ function qrCard() {
             code = next;
         }
         catch {
-            $('feedback').textContent = 'This link is too long for a QR code. Shorten the greeting or share the link directly.';
+            $('feedback').textContent = ui('This link is too long for a QR code. Shorten the greeting or share the link directly.');
             return;
         }
         drawCard();
         $('qrView').hidden = false;
-        $('qrHint').textContent = location.protocol !== 'https:' ? 'Local preview only. Generate a new QR on the live site for another device.' :
-            $('access').value === 'p' ? 'Send the passphrase separately. It is not printed on the card.' : 'Anyone with this card can open the gift. Keep it private.';
+        $('qrHint').textContent = location.protocol !== 'https:' ? ui('Local preview only. Generate a new QR on the live site for another device.') :
+            $('access').value === 'p' ? ui('Send the passphrase separately. It is not printed on the card.') : ui('Anyone with this card can open the gift. Keep it private.');
         $('shareBody').scrollTop = 0;
         $('qrBack').focus({ preventScroll: true });
     };

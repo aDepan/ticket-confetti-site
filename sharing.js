@@ -37,19 +37,19 @@ async function showControls() {
                 continue;
             $('manage').hidden = false;
             const line = element('div', ''), btn = element('button', 'Revoke');
-            line.append(element('span', entry.id.slice(0, 8) + ' · expires ' + new Date(entry.until).toLocaleString()), btn);
+            line.append(element('span', entry.id.slice(0, 8) + ' · ' + ui('expires') + ' ' + new Date(entry.until).toLocaleString()), btn);
             btn.onclick = async () => {
-                if (!confirm('Revoke this link permanently?'))
+                if (!confirm(ui('Revoke this link permanently?')))
                     return;
                 btn.disabled = true;
                 try {
                     await api({ action: 'revoke', id: entry.id });
                     await controls(s => s.delete(entry.id), true);
-                    line.textContent = 'Revoked.';
+                    line.textContent = ui('Revoked.');
                 }
                 catch {
                     btn.disabled = false;
-                    btn.textContent = 'Retry revocation';
+                    btn.textContent = ui('Retry revocation');
                 }
             };
             $('links').append(line);
@@ -57,7 +57,7 @@ async function showControls() {
     }
     catch {
         $('manage').hidden = false;
-        $('links').textContent = 'Management storage unavailable.';
+        $('links').textContent = ui('Management storage unavailable.');
     }
 }
 async function reserveLocalLink() {
@@ -97,7 +97,7 @@ function updateMode() {
     clearLink();
     const protectedLink = $('access').value === 'p';
     $('passLabel').hidden = !protectedLink;
-    $('passHint').textContent = protectedLink ? 'Share the passphrase separately. Use several random words. We cannot recover it.' : 'Anyone with this link can open and forward your invitation.';
+    $('passHint').textContent = protectedLink ? ui('Share the passphrase separately. Use several random words. We cannot recover it.') : ui('Anyone with this link can open and forward your invitation.');
     $('pass').value = '';
 }
 function prepareShare() {
@@ -106,10 +106,10 @@ function prepareShare() {
     $('days').value = '30';
     updateMode();
     $('expiryLabel').hidden = !service;
-    $('retention').textContent = service ? 'Encrypted here and stored in Firebase. Revoke in My surprises on this browser. Clearing site data removes your controls.' : 'Self-contained link. No expiration or revocation.';
+    $('retention').textContent = service ? ui('Encrypted here and stored in Firebase. Revoke in My surprises on this browser. Clearing site data removes your controls.') : ui('Self-contained link. No expiration or revocation.');
     if (location.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
         $('settings').disabled = true;
-        $('feedback').textContent = 'Use the HTTPS site to create encrypted links.';
+        $('feedback').textContent = ui('Use the HTTPS site to create encrypted links.');
     }
 }
 $('options').addEventListener('close', () => { clearLink(); $('pass').value = ''; });
@@ -121,19 +121,19 @@ $('generate').onclick = async () => {
     const data = gift;
     const pass = $('access').value === 'p' ? $('pass').value : null;
     if (pass !== null && pass.trim().length < 12) {
-        $('feedback').textContent = 'Choose a passphrase with at least 12 characters.';
+        $('feedback').textContent = ui('Choose a passphrase with at least 12 characters.');
         $('pass').focus();
         return;
     }
     $('settings').disabled = true;
     $('generate').setAttribute('aria-busy', 'true');
-    $('feedback').textContent = 'Creating your link…';
+    $('feedback').textContent = ui('Creating your link…');
     try {
         const { token, id, body } = await envelopeCrypto.seal(data, pass);
         if (run !== generation)
             return;
         let suffix = token + '.' + body;
-        let status = 'Keep the link private.';
+        let status = ui('Keep the link private.');
         if (service) {
             const days = Number($('days').value);
             const entry = { id, service, until: Date.now() + days * 86400000 };
@@ -151,7 +151,7 @@ $('generate').onclick = async () => {
             if (!Number.isFinite(Date.parse(expires)))
                 throw Error();
             suffix = token;
-            status = 'Link ' + id.slice(0, 8) + ' · expires ' + new Date(expires).toLocaleString();
+            status = ui('Link') + ' ' + id.slice(0, 8) + ' · ' + ui('expires') + ' ' + new Date(expires).toLocaleString();
             await controls(s => s.put({ ...entry, until: Date.parse(expires) }), true);
             if (!$('vault').hidden)
                 await showControls();
@@ -163,7 +163,7 @@ $('generate').onclick = async () => {
             if (run !== generation)
                 return;
             if (retryIn) {
-                $('feedback').textContent = 'Try again in ' + retryIn + (retryIn === 1 ? ' second.' : ' seconds.');
+                $('feedback').textContent = uiSwedish() ? 'Försök igen om ' + retryIn + (retryIn === 1 ? ' sekund.' : ' sekunder.') : 'Try again in ' + retryIn + (retryIn === 1 ? ' second.' : ' seconds.');
                 return;
             }
         }
@@ -171,15 +171,15 @@ $('generate').onclick = async () => {
         $('url').value = url;
         $('generated').hidden = false;
         $('pass').value = '';
-        $('feedback').textContent = (location.protocol !== 'https:' ? 'Local test only. ' : '') + status + (pass === null ? ' Anyone with the link can open it.' : ' Send the passphrase separately.');
+        $('feedback').textContent = (location.protocol !== 'https:' ? ui('Local test only.') + ' ' : '') + status + (pass === null ? ' ' + ui('Anyone with the link can open it.') : ' ' + ui('Send the passphrase separately.'));
         $('generated').scrollIntoView({ block: 'nearest' });
     }
     catch (error) {
         if (run !== generation)
             return;
         $('feedback').textContent = error instanceof Error && error.message === 'invitation-rate-limit'
-            ? 'Try again in a moment.'
-            : 'Could not create a link. Check your connection and allow browser storage.';
+            ? ui('Try again in a moment.')
+            : ui('Could not create a link. Check your connection and allow browser storage.');
     }
     finally {
         if (run === generation) {

@@ -45,7 +45,7 @@ function snapshot(forRecipient = false) {
         return;
     }
     if (tickets().length > 12) {
-        alert('Use up to 12 tickets.');
+        alert(ui('Use up to 12 tickets.'));
         return;
     }
     const data = [theme, isInvite() ? 1 : tickets().length, value('title'), value('venue'), value('date'), value('time'), value('greeting')];
@@ -95,10 +95,10 @@ async function recordAction(action, active = sharing, data = gift) {
         }
         await storeEvent(active, saved, action);
         if (active === sharing)
-            $('markStatus').textContent = action === 'Sent' ? 'Marked as sent.' : 'Saved to My surprises.';
+            $('markStatus').textContent = action === 'Sent' ? ui('Marked as sent.') : ui('Saved to My surprises.');
     }
     catch {
-        $('markStatus').textContent = 'History unavailable. Please keep a separate copy.';
+        $('markStatus').textContent = ui('History unavailable. Please keep a separate copy.');
     }
 }
 function selectView(vault) {
@@ -115,7 +115,7 @@ function start(data) {
     replaceRows([{}]);
     modes[0] = { theme: 'Mello' };
     modes[1] = { theme: 'Fika', title: occasions.Fika };
-    chooseTheme(data?.[0] || theme, true);
+    chooseTheme(data?.[0] || theme, !!data);
     editing = null;
     if (data) {
         $('cardLanguage').value = data[8] ?? 'en';
@@ -125,9 +125,9 @@ function start(data) {
         $('inviteMessage').value = Object.hasOwn(occasions, design) ? data[7] ?? (isSwedish() ? swedishMessages : invitationMessages)[design] : '';
         chooseTheme(design, true);
     }
-    $('clear').textContent = 'Clear all';
-    $('status').textContent = data ? 'Editing a copy. The original will stay in your library.' : isInvite() ? 'Enter a meeting place and time.' : 'Import a booking or enter your event.';
-    $('saved').textContent = 'Only event details, greeting, count and style are saved.';
+    $('clear').textContent = ui('Clear all');
+    $('status').textContent = data ? ui('Editing a copy. The original will stay in your library.') : isInvite() ? ui('Enter a meeting place and time.') : ui('Import a booking or enter your event.');
+    $('saved').textContent = ui('Only event details, greeting, count and style are saved.');
     selectView(false);
     render();
     $('title').focus();
@@ -150,13 +150,13 @@ function drawCards() {
         banner.className = 'banner';
         banner.style.background = 'radial-gradient(circle at 90% 115%,' + bg + ' 14%,' + a + ' 14% 20%,' + b + ' 20% 26%,' + c + ' 26% 32%,' + bg + ' 32%)';
         banner.style.color = ink;
-        banner.append(element('b', '✦  ' + design), element('span', stateOf(row)));
+        banner.append(element('b', '✦  ' + ui(design)), element('span', ui(stateOf(row))));
         card.append(banner, element('h2', title), element('p', [venue, date, time].filter(Boolean).join(' · ')));
         const details = element('details', '');
         const latest = row.log.at(-1);
-        details.append(element('summary', (Object.hasOwn(occasions, design) ? 'Invitation' : n + ' ticket' + (n > 1 ? 's' : '')) + ' · ' + latest.action + ' · ' + new Date(latest.at).toLocaleDateString()));
+        details.append(element('summary', (Object.hasOwn(occasions, design) ? ui('Invitation') : ticketLabel(n)) + ' · ' + ui(latest.action) + ' · ' + new Date(latest.at).toLocaleDateString()));
         for (const item of [...row.log].reverse())
-            details.append(element('small', item.action + ' · ' + new Date(item.at).toLocaleString()));
+            details.append(element('small', ui(item.action) + ' · ' + new Date(item.at).toLocaleString()));
         card.append(details);
         const controls = element('div', '');
         controls.className = 'tools';
@@ -165,11 +165,11 @@ function drawCards() {
             b.onclick = fn;
             controls.append(b);
         }
-        button('Preview', () => showGift(row.data, true));
-        button('Edit copy', () => start(row.data));
-        button('Share', () => { sharing = row.id; openOptions(row.data); });
-        button('Delete', async () => {
-            if (!confirm('Remove this saved surprise? Existing links and downloaded files will still work.'))
+        button(ui('Preview'), () => showGift(row.data, true));
+        button(ui('Edit copy'), () => start(row.data));
+        button(ui('Share'), () => { sharing = row.id; openOptions(row.data); });
+        button(ui('Delete'), async () => {
+            if (!confirm(ui('Remove this saved surprise? Existing links and downloaded files will still work.')))
                 return;
             try {
                 await transaction(store => store.delete(row.id), true);
@@ -178,7 +178,7 @@ function drawCards() {
                 await refresh();
             }
             catch {
-                $('vaultStatus').textContent = 'Could not remove the saved surprise.';
+                $('vaultStatus').textContent = ui('Could not remove the saved surprise.');
             }
         });
         card.append(controls);
@@ -192,8 +192,8 @@ async function refresh() {
     drawCards();
 }
 function unavailable() {
-    $('vaultStatus').textContent = 'Browser storage unavailable. Try opening the site in a regular browser window.';
-    $('saved').textContent = 'Saving unavailable. You can still download an envelope.';
+    $('vaultStatus').textContent = ui('Browser storage unavailable. Try opening the site in a regular browser window.');
+    $('saved').textContent = ui('Saving unavailable. You can still download an envelope.');
 }
 $('draft').onclick = async () => {
     const data = snapshot();
@@ -203,7 +203,7 @@ $('draft').onclick = async () => {
         editing = { id: makeId(), data };
     try {
         await storeEvent(editing.id, data, 'Draft');
-        $('saved').textContent = isInvite() ? 'Invitation saved to My surprises.' : 'Saved to My surprises. Files, seats and notes excluded.';
+        $('saved').textContent = isInvite() ? ui('Invitation saved to My surprises.') : ui('Saved to My surprises. Files, seats and notes excluded.');
     }
     catch {
         unavailable();
@@ -250,10 +250,10 @@ $('importData').onchange = async (e) => {
         await transaction(store => { for (const r of fresh)
             store.add(r); }, true);
         await refresh();
-        $('vaultStatus').textContent = 'Restored ' + fresh.length + ' surprises. Existing records kept.';
+        $('vaultStatus').textContent = uiSwedish() ? 'Återställda överraskningar: ' + fresh.length + '. Befintliga överraskningar har behållits.' : 'Restored ' + fresh.length + ' surprises. Existing records kept.';
     }
     catch {
-        $('vaultStatus').textContent = 'Could not restore. Check your backup file and available storage.';
+        $('vaultStatus').textContent = ui('Could not restore. Check your backup file and available storage.');
     }
     finally {
         fileInput.value = '';

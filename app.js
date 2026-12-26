@@ -20,7 +20,7 @@ function addRow({ section = '', row = '', seat = '' } = {}) {
         input.maxLength = len;
         input.placeholder = '—';
         input.onfocus = () => { index = [...rowList.children].indexOf(line); render(); };
-        input.oninput = () => { $('clear').textContent = 'Clear all'; render(); };
+        input.oninput = () => { $('clear').textContent = ui('Clear all'); render(); };
         line.append(input);
     }
     const remove = document.createElement('button');
@@ -43,8 +43,8 @@ function refreshRows() {
     Array.from(rowList.children).forEach((line, i) => {
         line.firstChild.textContent = String(i + 1);
         for (const input of line.querySelectorAll('input'))
-            input.setAttribute('aria-label', 'Ticket ' + (i + 1) + ' ' + input.name);
-        line.lastElementChild.setAttribute('aria-label', 'Remove ticket ' + (i + 1));
+            input.setAttribute('aria-label', ui('Ticket') + ' ' + (i + 1) + ' ' + (uiSwedish() ? ui({ section: 'Section', row: 'Row', seat: 'Seat' }[input.name]) : input.name));
+        line.lastElementChild.setAttribute('aria-label', ui('Remove ticket') + ' ' + (i + 1));
         line.lastElementChild.disabled = count === 1;
     });
     $('addTicket').disabled = count >= maxTickets;
@@ -109,15 +109,15 @@ function chooseTheme(name, restore = false) {
     $('builder').classList.toggle('inviting', !!to);
     $('ticketMode').setAttribute('aria-pressed', String(!to));
     $('inviteMode').setAttribute('aria-pressed', String(!!to));
-    $('eventLabel').textContent = to ? 'Invitation title' : 'Event';
+    $('eventLabel').textContent = to ? ui('Invitation title') : ui('Event');
     $('invitePreview').hidden = !to;
     $('inviteMessageField').hidden = !to;
-    $('status').textContent = to ? 'Add a meeting place and time. No tickets or seats are shared.' : 'Check your event details before sharing.';
-    $('tryGift').textContent = name === 'Theatre' ? '▷ Preview curtains' : to ? '▷ Preview invitation' : '▷ Preview envelope';
-    $('saved').textContent = to ? 'Invitations are saved on this browser.' : 'Seats, print notes and files stay out of history.';
+    $('status').textContent = to ? ui('Add a meeting place and time. No tickets or seats are shared.') : ui('Check your event details before sharing.');
+    $('tryGift').textContent = name === 'Theatre' ? ui('▷ Preview curtains') : to ? ui('▷ Preview invitation') : ui('▷ Preview envelope');
+    $('saved').textContent = to ? ui('Invitations are saved on this browser.') : ui('Seats, print notes and files stay out of history.');
     for (const b of $('themes').children) {
-        b.hidden = Object.hasOwn(occasions, b.textContent) !== !!to;
-        b.setAttribute('aria-pressed', String(b.textContent === theme));
+        b.hidden = Object.hasOwn(occasions, b.dataset.design) !== !!to;
+        b.setAttribute('aria-pressed', String(b.dataset.design === theme));
     }
     updateSuggestion();
     render();
@@ -131,20 +131,21 @@ function render() {
     }
     const list = tickets();
     index %= list.length;
-    $('count').textContent = 'Ticket ' + (index + 1) + ' of ' + list.length;
+    $('count').textContent = ui('Ticket') + ' ' + (index + 1) + (uiSwedish() ? ' av ' : ' of ') + list.length;
     $('next').hidden = list.length === 1;
     Array.from(rowList.children).forEach((row, i) => row.classList.toggle('selected', i === index));
     draw(list[index], index + 1);
 }
-$('includeSeats').onchange = () => {
+function updateSeatHelp() {
     $('seatHelp').textContent = $('includeSeats').checked
-        ? 'Guests will see the section, row and seat for every ticket. This won’t change your printed PDF.'
-        : 'Guests will see guest numbers only. Your printed PDF still includes seating.';
-};
+        ? ui('Guests will see the section, row and seat for every ticket. This won’t change your printed PDF.')
+        : ui('Guests will see guest numbers only. Your printed PDF still includes seating.');
+}
+$('includeSeats').onchange = updateSeatHelp;
 function updateSuggestion() {
     const text = suggestedGreeting(theme, isSwedish());
     $('greeting').placeholder = text;
-    $('suggestion').textContent = 'Use “' + text + '”';
+    $('suggestion').textContent = ui('Use') + ' “' + text + '”';
 }
 $('suggestion').onclick = () => {
     $('greeting').value = '';
@@ -154,7 +155,8 @@ updateSuggestion();
 for (const [name, palette] of Object.entries(themes)) {
     const btn = document.createElement('button'), swatch = document.createElement('span');
     swatch.style.background = 'linear-gradient(120deg,' + palette.map((col, i) => col + ' ' + i * 20 + '% ' + (i + 1) * 20 + '%').join(',') + ')';
-    btn.append(swatch, name);
+    btn.dataset.design = name;
+    btn.append(swatch, ui(name));
     btn.setAttribute('aria-pressed', String(theme === name));
     btn.hidden = Object.hasOwn(occasions, name);
     btn.onclick = () => chooseTheme(name);
@@ -173,9 +175,9 @@ function reset() {
     index = 0;
     render();
 }
-$('clear').onclick = () => { reset(); $('status').textContent = 'Enter details or import a booking.'; $('title').focus(); };
+$('clear').onclick = () => { reset(); $('status').textContent = ui('Enter details or import a booking.'); $('title').focus(); };
 document.querySelector('form').onsubmit = e => e.preventDefault();
-fields.forEach(f => f.oninput = () => { $('clear').textContent = 'Clear all'; render(); });
+fields.forEach(f => f.oninput = () => { $('clear').textContent = ui('Clear all'); render(); });
 $('save').onclick = () => {
     if (isInvite())
         return;
@@ -183,7 +185,7 @@ $('save').onclick = () => {
     if (!$('title').reportValidity())
         return;
     if (tickets().length > 12)
-        return alert('Please export up to 12 seats at a time.');
+        return alert(ui('Please export up to 12 seats at a time.'));
     try {
         const pictures = tickets().map((s, i) => {
             draw(s, i + 1);
@@ -206,6 +208,8 @@ $('save').onclick = () => {
     }
 };
 replaceRows([{ section: 'A12', row: '5', seat: '16' }]);
+if (isSwedish())
+    chooseTheme(theme);
 function checkDimensions(width, height) {
     if (![width, height].every(x => Number.isFinite(x) && x >= 1 && x <= 8192) || width * height > 16000000)
         throw Error('dimensions');
@@ -336,7 +340,7 @@ $('file').onchange = async (e) => {
     const form = input.form;
     const controls = [...Array.from(form.elements).filter((element) => element instanceof HTMLInputElement || element instanceof HTMLButtonElement), $('save'), $('share'), $('draft'), $('tryGift'), $('vaultTab')];
     controls.forEach(f => f.disabled = true);
-    $('status').textContent = 'Reading locally…';
+    $('status').textContent = ui('Reading locally…');
     try {
         const data = parse(await readFile(file));
         if (!Object.values(data).some(Boolean))
@@ -351,12 +355,12 @@ $('file').onchange = async (e) => {
             const field = document.getElementById(k);
             field.value = v.slice(0, field.maxLength);
         }
-        $('clear').textContent = 'Clear all';
-        $('status').textContent = 'Check every field before printing. Only the first page was read. Enter ranges as separate seats.';
+        $('clear').textContent = ui('Clear all');
+        $('status').textContent = ui('Check every field before printing. Only the first page was read. Enter ranges as separate seats.');
         render();
     }
     catch {
-        $('status').textContent = 'Could not read the file. Fields unchanged. Try a clear screenshot or enter details manually.';
+        $('status').textContent = ui('Could not read the file. Fields unchanged. Try a clear screenshot or enter details manually.');
     }
     finally {
         input.value = '';

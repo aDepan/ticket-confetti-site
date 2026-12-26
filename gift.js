@@ -17,16 +17,16 @@ function openOptions(data) {
     const heading = document.createElement('strong');
     heading.textContent = title;
     const countLabel = document.createElement('span');
-    countLabel.textContent = Object.hasOwn(occasions, design) ? 'Invitation' : count + (count === 1 ? ' ticket' : ' tickets');
+    countLabel.textContent = Object.hasOwn(occasions, design) ? ui('Invitation') : ticketLabel(count);
     heading.append(countLabel);
     const seating = document.createElement('div');
     seating.className = 'seating';
     seating.hidden = Object.hasOwn(occasions, design);
     seating.textContent = groups.map(({ section, row, seats }) => [
-        section && 'Section ' + section, row && 'Row ' + row,
-        seats[0] && (seats.length > 1 ? 'Seats ' : 'Seat ') + seats.join(', ')
-    ].filter(Boolean).join(' · ') || 'Unassigned').join('\n') || 'Seating not included.';
-    summary.replaceChildren(heading, [venue, date, time, design === title ? '' : design].filter(Boolean).join(' · '), greeting ? '\n“' + greeting + '”' : '', invitation ? '\n' + (extra || (data[8] === 'sv' ? swedishMessages : invitationMessages)[design]) : '', seating);
+        section && ui('Section') + ' ' + section, row && ui('Row') + ' ' + row,
+        seats[0] && ui(seats.length > 1 ? 'Seats' : 'Seat') + ' ' + seats.join(', ')
+    ].filter(Boolean).join(' · ') || ui('Unassigned')).join('\n') || ui('Seating not included.');
+    summary.replaceChildren(heading, [venue, date, time, design === title ? '' : ui(design)].filter(Boolean).join(' · '), greeting ? '\n“' + greeting + '”' : '', invitation ? '\n' + (extra || (data[8] === 'sv' ? swedishMessages : invitationMessages)[design]) : '', seating);
     prepareShare();
     $('options').showModal();
     $('shareBody').scrollTop = 0;
@@ -35,12 +35,12 @@ $('close').onclick = () => $('options').close();
 $('copy').onclick = async () => {
     try {
         await navigator.clipboard.writeText($('url').value);
-        $('feedback').textContent = 'Gift link copied.';
+        $('feedback').textContent = ui('Gift link copied.');
         recordAction('Link copied');
     }
     catch {
         $('url').select();
-        $('feedback').textContent = 'Copy the selected link.';
+        $('feedback').textContent = ui('Copy the selected link.');
     }
 };
 function showGift(data, preview = false) {

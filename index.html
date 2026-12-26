@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4UQvpF+ieN6jpVQDu2/WyEYNl+OpYz/NCSkiXZajzY0=' 'sha256-4wBQ2xbLKgsHn45KnXJmOursrQlPVXf2+vNIyF4iu5I=' 'sha256-V9TZW9hlhJVe1WV77/J10Q2IwsozbF4a8RwbcXyZUyQ=' 'sha256-zR96n41it4zvxFrJ+Rb32nBNaMh3EJi456MUxMMrNgg=' 'sha256-nS9Kn60oI0poDNxxYuSffqkCduBvD/qwKl87ygZoTsI=' 'sha256-2VpENVqvea4bPM8UjseeBAecdichJSTbyJcwPqycemU=' 'sha256-SiwnVPqc5gh+nb/wGnTwH/X6fJMVzdBChL5aOjxK8UY=' 'sha256-zJtlPPTDVcpCebpKZ9C0c0NtaCTofgTITZMbkk/azXI=' 'sha256-ON8l8ZCiSJR2Cvnv4JsZ5M7SH2KW+WldbfD+8hLJdrc=' 'sha256-BnhTE/uVtGxvzHaj1L/FNU12H0wfe33d3SslTRDeKkY=' 'sha256-rK/nOhbG8oGJ4n9U9HglJkL6PskfQPenorf4sQGXXcs=' 'sha256-qgXmkZ7oNyZL+kHmRv4P2HPb9JKa+2p16751U1MNQQU=' 'sha256-jVrwVDteb/s1EtFLf2ZpcM81cdcA3cflgRvDAzvbyCw=' 'sha256-9cvO/HWW0NG4PLSjs/heSAY5C18byVbisdru+9hyKwY=' 'sha256-xGqDnbn+NebVufbfCZMnI3Ue6dHprFdqp0hxoN6sFgU=' 'sha256-mPUB9m22wjHZM/XS+9JXjUC8SF3dyaEBttLJ9BKiJ+I='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: ; worker-src 'self'; frame-src 'self' about:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-4UQvpF+ieN6jpVQDu2/WyEYNl+OpYz/NCSkiXZajzY0=' 'sha256-0VZjtrTipqfJBK1WhGuk4ZnNna0UwX7gE9lOFyJBRdY=' 'sha256-V9TZW9hlhJVe1WV77/J10Q2IwsozbF4a8RwbcXyZUyQ=' 'sha256-zR96n41it4zvxFrJ+Rb32nBNaMh3EJi456MUxMMrNgg=' 'sha256-nS9Kn60oI0poDNxxYuSffqkCduBvD/qwKl87ygZoTsI=' 'sha256-2VpENVqvea4bPM8UjseeBAecdichJSTbyJcwPqycemU=' 'sha256-SiwnVPqc5gh+nb/wGnTwH/X6fJMVzdBChL5aOjxK8UY=' 'sha256-zJtlPPTDVcpCebpKZ9C0c0NtaCTofgTITZMbkk/azXI=' 'sha256-ON8l8ZCiSJR2Cvnv4JsZ5M7SH2KW+WldbfD+8hLJdrc=' 'sha256-BnhTE/uVtGxvzHaj1L/FNU12H0wfe33d3SslTRDeKkY=' 'sha256-rK/nOhbG8oGJ4n9U9HglJkL6PskfQPenorf4sQGXXcs=' 'sha256-qgXmkZ7oNyZL+kHmRv4P2HPb9JKa+2p16751U1MNQQU=' 'sha256-jVrwVDteb/s1EtFLf2ZpcM81cdcA3cflgRvDAzvbyCw=' 'sha256-9cvO/HWW0NG4PLSjs/heSAY5C18byVbisdru+9hyKwY=' 'sha256-xGqDnbn+NebVufbfCZMnI3Ue6dHprFdqp0hxoN6sFgU=' 'sha256-mPUB9m22wjHZM/XS+9JXjUC8SF3dyaEBttLJ9BKiJ+I='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: ; worker-src 'self'; frame-src 'self' about:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
 function redirectInvitation(){
  if(!/^#(v2|gift)=/.test(location.hash))return false
@@ -14,11 +14,11 @@ window.addEventListener('hashchange',redirectInvitation)
 <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="stylesheet" href="style.css">
 <body>
-<div id="editor"><header><strong><i>✳</i> Ticket Confetti</strong><nav><button id="buildTab" aria-pressed="true">Builder</button><button id="vaultTab" aria-pressed="false">My surprises <span id="total"></span></button></nav></header>
+<div id="editor"><header><strong><i>✳</i> Ticket Confetti</strong><nav><select id="builderLanguage" aria-label="Interface language"><option value="en">English</option><option value="sv">Svenska</option></select><button id="buildTab" aria-pressed="true">Builder</button><button id="vaultTab" aria-pressed="false">My surprises <span id="total"></span></button></nav></header>
 <main id="vault" hidden>
 <div class="bar"><h1>My <em>surprises</em></h1><button id="newGift">＋ New surprise</button></div>
 <div id="manage" hidden><h2>Manage encrypted links</h2><small>Controls are stored only in this browser and excluded from backups. Revocation stops future downloads. It cannot erase copies.</small><div id="links"></div></div><p id="vaultHint">Seating isn’t saved. To include it, edit a copy and enter the seats again. Saved in this browser. Download a backup before moving devices or clearing site data.</p>
-<div class="tools"><input type="search" id="search" aria-label="Search surprises" placeholder="Search events, venues or styles"><select id="filter" aria-label="Filter by status"><option value="">All statuses</option><option>Draft</option><option>Prepared</option><option>Sent</option></select>
+<div class="tools"><input type="search" id="search" aria-label="Search surprises" placeholder="Search events, venues or styles"><select id="filter" aria-label="Filter by status"><option value="">All statuses</option><option value="Draft">Draft</option><option value="Prepared">Prepared</option><option value="Sent">Sent</option></select>
 <button id="backup">Backup</button><button id="restore">Restore</button><input id="importData" type="file" accept=".json" hidden></div>
 <p id="vaultStatus" role="status"></p><div id="cards"></div>
 </main><main id="builder">
@@ -85,7 +85,7 @@ window.addEventListener('hashchange',redirectInvitation)
 <div hidden id="player"><iframe title="Open the surprise" sandbox="allow-scripts allow-modals"></iframe><button hidden id="back">← Builder</button></div>
 <script>
 if(!document.documentElement.hidden){
- for(const file of ['tesseract.min.js','pdf.js','music.js','surprise.js','app.js','envelope.js','codec.js','transport.js','gift.js','library.js','sharing.js','qr.js','qr-card.js']){
+ for(const file of ['tesseract.min.js','pdf.js','music.js','surprise.js','ui.js','app.js','envelope.js','codec.js','transport.js','gift.js','library.js','sharing.js','qr.js','qr-card.js']){
   const script=document.createElement('script')
   script.async=false
   script.src=file

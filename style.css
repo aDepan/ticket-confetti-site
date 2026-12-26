@@ -157,23 +157,29 @@ body:has(#options[open]){overflow:hidden}
  font-weight:100 1000;
  font-display:swap;
 }
+@property --theme-a{syntax:'<color>';inherits:true;initial-value:#ff4297}
+@property --theme-b{syntax:'<color>';inherits:true;initial-value:#39e4fa}
+@property --theme-c{syntax:'<color>';inherits:true;initial-value:#aa66ff}
 :root{
  color-scheme:dark;
  --page:#10121c;--surface:#191d2b;--raised:#232839;--input:#141824;
  --text:#f7f7ff;--muted:#b3b9ce;--line:#373e55;--accent:#ffd36b;--on-accent:#261a03;
  --violet:#c3b4ff;--selected:#302951;--danger:#ffaca8;
- --stage:#252543;--dots:#ffffff21;--aura:#6749da3d;--shadow:#03051245;
+ --stage:#252543;--dots:#ffffff21;--shadow:#03051245;
 }
 :root[data-mode="light"]{
  color-scheme:light;
  --page:#f5f5fb;--surface:#fff;--raised:#eeedf8;--input:#f8f8fd;
  --text:#1e2035;--muted:#545b74;--line:#d6d7e6;--accent:#ffcf61;--on-accent:#261a03;
  --violet:#5d3bbb;--selected:#eae4ff;--danger:#b52f44;
- --stage:#e5e2ff;--dots:#6552ae33;--aura:#b8a5fc50;--shadow:#35296016;
+ --stage:#e5e2ff;--dots:#6552ae33;--shadow:#35296016;
 }
 body{
  font:15px/1.45 'DM Sans',system-ui,sans-serif;
- background:radial-gradient(ellipse at 70% 0,var(--aura),transparent 580px),var(--page);
+ background:
+  radial-gradient(ellipse at 15% 0,color-mix(in srgb,var(--theme-a) 12%,transparent),transparent 54%),
+  radial-gradient(ellipse at 85% 4%,color-mix(in srgb,var(--theme-b) 13%,transparent),transparent 50%),
+  linear-gradient(145deg,var(--page),color-mix(in srgb,var(--theme-c) 8%,var(--page)) 65%,var(--page));
  color:var(--text);min-height:100vh;
 }
 header,main{width:min(1160px,92%)}
@@ -232,7 +238,10 @@ button:not(:disabled):active{transform:scale(.97)}
 .stage{
  position:relative;overflow:hidden;padding:10% 7%;margin:12px 0 24px;
  background:radial-gradient(var(--dots) 1px,transparent 1.5px) 0 0/19px 19px,
- radial-gradient(ellipse at 50% 50%,var(--aura),transparent 72%),var(--stage);
+ linear-gradient(125deg,
+  color-mix(in srgb,var(--theme-a) 30%,var(--stage)),
+  color-mix(in srgb,var(--theme-c) 23%,var(--stage)) 52%,
+  color-mix(in srgb,var(--theme-b) 29%,var(--stage)));
  border:1px solid var(--line);border-radius:18px;
 }
 .stage::before,.stage::after{
@@ -293,6 +302,7 @@ dialog::backdrop{background:#050611b0;backdrop-filter:blur(6px)}
 @media(max-width:450px){#themes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:no-preference){
  button,header i,#themes span,input,select,.upload{transition:transform .18s ease,background-color .2s,border-color .2s,filter .2s}
+ :root{transition:--theme-a .6s ease,--theme-b .6s ease,--theme-c .6s ease}
  .stage::before{animation:glow 8s ease-in-out infinite alternate}
  .stage::after{animation:sparkle 4s ease-in-out infinite alternate}
  #options[open]{animation:arrive .22s ease-out}

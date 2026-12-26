@@ -86,6 +86,14 @@ $('cardLanguage').onchange = () => {
     }
     chooseTheme(theme);
 };
+function updatePreviewColors(design) {
+    const [, , first, second, third] = themes[design];
+    const root = document.documentElement.style;
+    root.setProperty('--theme-a', first);
+    root.setProperty('--theme-b', second);
+    root.setProperty('--theme-c', third);
+}
+updatePreviewColors(theme);
 function chooseTheme(name, restore = false) {
     const from = Number(isInvite()), to = Number(Object.hasOwn(occasions, name));
     if (!restore && from !== to) {
@@ -105,6 +113,7 @@ function chooseTheme(name, restore = false) {
             message.value = message.placeholder;
     }
     theme = name;
+    updatePreviewColors(name);
     modes[to].theme = name;
     $('builder').classList.toggle('inviting', !!to);
     $('ticketMode').setAttribute('aria-pressed', String(!to));
@@ -154,7 +163,8 @@ $('suggestion').onclick = () => {
 updateSuggestion();
 for (const [name, palette] of Object.entries(themes)) {
     const btn = document.createElement('button'), swatch = document.createElement('span');
-    swatch.style.background = 'linear-gradient(120deg,' + palette.map((col, i) => col + ' ' + i * 20 + '% ' + (i + 1) * 20 + '%').join(',') + ')';
+    const [paper, ink, first, second, third] = palette;
+    swatch.style.background = `linear-gradient(115deg, ${paper}, ${first} 28%, ${third} 52%, ${second} 78%, ${ink})`;
     btn.dataset.design = name;
     btn.append(swatch, ui(name));
     btn.setAttribute('aria-pressed', String(theme === name));

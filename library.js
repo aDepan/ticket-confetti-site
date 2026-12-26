@@ -148,7 +148,7 @@ function drawCards() {
         const card = element('article', ''), banner = element('div', '');
         const [bg, ink, a, b, c] = themes[design];
         banner.className = 'banner';
-        banner.style.background = 'radial-gradient(circle at 90% 115%,' + bg + ' 14%,' + a + ' 14% 20%,' + b + ' 20% 26%,' + c + ' 26% 32%,' + bg + ' 32%)';
+        banner.style.background = `linear-gradient(115deg, ${bg} 40%, color-mix(in srgb, ${bg} 80%, ${a}), color-mix(in srgb, ${bg} 76%, ${b}), color-mix(in srgb, ${bg} 70%, ${c}))`;
         banner.style.color = ink;
         banner.append(element('b', '✦  ' + ui(design)), element('span', ui(stateOf(row))));
         card.append(banner, element('h2', title), element('p', [venue, date, time].filter(Boolean).join(' · ')));

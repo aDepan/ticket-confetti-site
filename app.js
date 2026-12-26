@@ -159,7 +159,14 @@ for (const [name, palette] of Object.entries(themes)) {
     btn.append(swatch, ui(name));
     btn.setAttribute('aria-pressed', String(theme === name));
     btn.hidden = Object.hasOwn(occasions, name);
-    btn.onclick = () => chooseTheme(name);
+    btn.onclick = () => {
+        chooseTheme(name);
+        if (!isInvite()) {
+            canvas.classList.remove('changed');
+            void canvas.offsetWidth;
+            canvas.classList.add('changed');
+        }
+    };
     $('themes').append(btn);
 }
 $('next').onclick = () => { index++; render(); };

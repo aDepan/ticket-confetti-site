@@ -1,5 +1,6 @@
 // The interface preference is separate from the language encoded in a card.
 const swedishUI = {
+    "PDF or screenshot ≤ 12 MB · 16 MP · TXT ≤ 128 KB": "PDF eller skärmbild ≤ 12 MB · 16 MP · TXT ≤ 128 KB",
     "Ticket Confetti • Printable gift tickets": "Ticket Confetti • Presentbiljetter för utskrift",
     "Builder": "Skapa",
     "My surprises": "Mina överraskningar",
@@ -215,10 +216,30 @@ for (const element of document.querySelectorAll('[aria-label],[placeholder],[tit
             staticLabels.push(() => element.setAttribute(attribute, ui(label)));
     }
 }
+const appearance = document.getElementById('appearance');
+function applyAppearance(light) {
+    document.documentElement.dataset.mode = light ? 'light' : 'dark';
+    const label = light ? (uiSwedish() ? 'Mörkt läge' : 'Dark mode') : (uiSwedish() ? 'Ljust läge' : 'Light mode');
+    appearance.textContent = light ? '☾' : '☼';
+    appearance.title = label;
+    appearance.setAttribute('aria-label', label);
+    appearance.setAttribute('aria-pressed', String(light));
+}
+appearance.onclick = () => {
+    const light = document.documentElement.dataset.mode !== 'light';
+    applyAppearance(light);
+    remember('appearance', light ? 'light' : 'dark');
+};
 function applyInterface() {
     document.documentElement.lang = languageControl.value;
     document.title = ui('Ticket Confetti • Printable gift tickets');
     staticLabels.forEach(update => update());
+    try {
+        applyAppearance(localStorage.getItem('ticket-confetti:appearance') === 'light');
+    }
+    catch {
+        applyAppearance(document.documentElement.dataset.mode === 'light');
+    }
 }
 applyInterface();
 languageControl.onchange = () => {

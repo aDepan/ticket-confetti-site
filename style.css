@@ -176,10 +176,11 @@ body:has(#options[open]){overflow:hidden}
 }
 body{
  font:15px/1.45 'DM Sans',system-ui,sans-serif;
- background:
-  radial-gradient(ellipse at 15% 0,color-mix(in srgb,var(--theme-a) 12%,transparent),transparent 54%),
-  radial-gradient(ellipse at 85% 4%,color-mix(in srgb,var(--theme-b) 13%,transparent),transparent 50%),
-  linear-gradient(145deg,var(--page),color-mix(in srgb,var(--theme-c) 8%,var(--page)) 65%,var(--page));
+ background:linear-gradient(125deg,
+  color-mix(in srgb,var(--theme-a) 36%,var(--page)),
+  color-mix(in srgb,var(--theme-c) 32%,var(--page)) 49%,
+  color-mix(in srgb,var(--theme-b) 34%,var(--page)));
+ background-attachment:fixed;
  color:var(--text);min-height:100vh;
 }
 header,main{width:min(1160px,92%)}
@@ -206,7 +207,10 @@ small,center,#status,#count,#summary strong span,#cards details{font:14px/1.45 '
  background:var(--surface);border:1px solid var(--line);border-radius:24px;
  box-shadow:0 6px 24px var(--shadow);
 }
-#ticketForm,section{padding:clamp(18px,2.2vw,28px)}
+#ticketForm,section{
+ padding:clamp(18px,2.2vw,28px);
+ background:color-mix(in srgb,var(--surface) 76%,transparent);
+}
 section{position:static}
 .bar{font-size:18px;letter-spacing:-.35px}
 label{font:650 14px/1.45 'DM Sans',system-ui;color:var(--text)}
